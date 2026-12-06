@@ -1,0 +1,3969 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hán Tự Vibe 2.0 — Release Candidate 1 | Học Tiếng Trung Modern Zen</title>
+  <style>
+    /* ==========================================================================
+       1. MODERN ORIENTAL ZEN — DESIGN TOKENS & BASE STYLES
+       ========================================================================== */
+    :root {
+      --bg-paper: #FBF8F3;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F4EFE6;
+      --border-subtle: #E5DEC9;
+      --border-strong: #D2C7AD;
+      --ink: #1F2421;
+      --ink-muted: #5C645E;
+      --cinnabar: #C83E37;
+      --cinnabar-soft: #FDF1F0;
+      --jade: #1D7A5F;
+      --jade-soft: #EDF7F4;
+      --indigo: #2B4C7E;
+      --indigo-soft: #EEF3FA;
+      --amber: #B45309;
+      --amber-soft: #FEF6EB;
+      --tone0: #6B7280;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-sm: 0 2px 8px rgba(31, 36, 33, 0.05);
+      --shadow-md: 0 8px 24px rgba(31, 36, 33, 0.08);
+      --font-ui: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-zh: 'Noto Serif SC', 'Songti SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(200, 62, 55, 0.04) 0%, transparent 40%),
+        radial-gradient(circle at 88% 15%, rgba(29, 122, 95, 0.05) 0%, transparent 42%);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .zh {
+      font-family: var(--font-zh);
+      letter-spacing: 0.02em;
+    }
+
+    .tone-1 { color: var(--cinnabar); }
+    .tone-2 { color: var(--jade); }
+    .tone-3 { color: var(--indigo); }
+    .tone-4 { color: var(--amber); }
+    .tone-0 { color: var(--tone0); }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      min-height: 44px;
+      min-width: 44px;
+      touch-action: manipulation;
+      transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    button:focus-visible, select:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 2px solid var(--indigo);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* ==========================================================================
+       2. HEADER HUD & NAVIGATION
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(251, 248, 243, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-seal {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--cinnabar);
+      color: #FFF;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-zh);
+      font-size: 1.25rem;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(200, 62, 55, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      display: block;
+    }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      min-height: 36px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+    }
+
+    .hud-pill.xp { border-color: rgba(29, 122, 95, 0.35); color: var(--jade); }
+    .hud-pill.streak { border-color: rgba(200, 62, 55, 0.3); color: var(--cinnabar); }
+    .hud-pill.gems { border-color: rgba(43, 76, 126, 0.3); color: var(--indigo); }
+    .hud-pill.voice { font-weight: 500; font-size: 0.76rem; color: var(--ink-muted); }
+    .hud-pill.voice.ready { color: var(--jade); border-color: rgba(29, 122, 95, 0.35); }
+
+    .hud-icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hud-icon-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-soft);
+    }
+
+    .hud-icon-btn[aria-pressed="true"] {
+      background: var(--jade-soft);
+      border-color: var(--jade);
+      color: var(--jade);
+    }
+
+    /* Main Tab Navigation */
+    .nav-wrap {
+      border-top: 1px solid rgba(229, 222, 201, 0.65);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .tab-nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 6px 12px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      border: 1px solid transparent;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-soft);
+      color: var(--ink);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--cinnabar);
+      border-color: var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       3. LAYOUT, CARDS & REUSABLE UI COMPONENTS
+       ========================================================================== */
+    .app-main {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .card-sub {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--ink);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-soft);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--cinnabar);
+      border-color: var(--cinnabar);
+      color: #FFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #B1332D;
+      border-color: #B1332D;
+    }
+
+    .btn-jade {
+      background: var(--jade);
+      border-color: var(--jade);
+      color: #FFF;
+    }
+
+    .btn-jade:hover:not(:disabled) {
+      background: #16654E;
+      border-color: #16654E;
+    }
+
+    .btn-indigo {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #FFF;
+    }
+
+    .btn-indigo:hover:not(:disabled) {
+      background: #213C66;
+      border-color: #213C66;
+    }
+
+    .btn-soft {
+      background: var(--bg-soft);
+      border-color: var(--border-subtle);
+      color: var(--ink);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--bg-soft);
+      color: var(--ink-muted);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .badge-jade { background: var(--jade-soft); color: var(--jade); border-color: rgba(29, 122, 95, 0.25); }
+    .badge-cinnabar { background: var(--cinnabar-soft); color: var(--cinnabar); border-color: rgba(200, 62, 55, 0.25); }
+    .badge-indigo { background: var(--indigo-soft); color: var(--indigo); border-color: rgba(43, 76, 126, 0.25); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(180, 83, 9, 0.25); }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      overflow: hidden;
+      border: 1px solid rgba(229, 222, 201, 0.7);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--jade), #2CA17E);
+      transition: width 0.35s ease;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-muted);
+    }
+
+    .filter-pill.active {
+      background: var(--ink);
+      color: #FFF;
+      border-color: var(--ink);
+    }
+
+    .notice-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-soft);
+      font-size: 0.88rem;
+    }
+
+    .notice-box.correct {
+      background: var(--jade-soft);
+      border-color: rgba(29, 122, 95, 0.35);
+      color: #124E3D;
+    }
+
+    .notice-box.wrong {
+      background: var(--cinnabar-soft);
+      border-color: rgba(200, 62, 55, 0.35);
+      color: #84231E;
+    }
+
+    /* Storage warning & Toast */
+    .storage-banner {
+      display: none;
+      background: var(--amber-soft);
+      border-bottom: 1px solid rgba(180, 83, 9, 0.3);
+      color: var(--amber);
+      padding: 8px 16px;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 16px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast {
+      background: var(--ink);
+      color: #FFF;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      animation: fadeSlide 0.2s ease;
+    }
+
+    /* ==========================================================================
+       4. TAB 1: VƯỜN HÁN TỰ (HOME & FTUE)
+       ========================================================================== */
+    .ftue-card {
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, #FFFFFF 0%, #FAF4E8 100%);
+      border: 1px solid var(--border-strong);
+    }
+
+    .ftue-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .ftue-step {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 0.85rem;
+    }
+
+    .ftue-step strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--cinnabar);
+    }
+
+    .garden-stage-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .tree-svg-box {
+      width: 100%;
+      max-width: 280px;
+      aspect-ratio: 4 / 3;
+      background: radial-gradient(circle at 50% 75%, #F4EFE6 0%, #FBF8F3 70%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      display: grid;
+      place-items: center;
+      padding: 10px;
+    }
+
+    .stat-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    .stat-mini {
+      background: var(--bg-soft);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-mini .val {
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .stat-mini .lbl {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .quest-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--bg-paper);
+      margin-bottom: 10px;
+    }
+
+    .quest-info {
+      flex: 1;
+      min-width: 190px;
+    }
+
+    .quest-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .quest-meta {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    /* ==========================================================================
+       5. TAB 2: THẺ 3D (FLASHCARDS)
+       ========================================================================== */
+    .flashcard-stage {
+      perspective: 1100px;
+      max-width: 560px;
+      margin: 18px auto;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .flashcard-inner.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .flashcard-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%);
+    }
+
+    .fc-hanzi {
+      font-size: clamp(3.2rem, 9vw, 4.8rem);
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.2;
+      margin: 8px 0;
+    }
+
+    .fc-pinyin {
+      font-size: 1.45rem;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.03em;
+    }
+
+    .fc-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .fc-detail-box {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
+
+    .fc-detail-box .k {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .fc-example {
+      background: var(--bg-soft);
+      border-left: 3px solid var(--jade);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    /* ==========================================================================
+       6. TAB 3: THƯ PHÁP (CALLIGRAPHY)
+       ========================================================================== */
+    .calligraphy-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .canvas-frame {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      position: relative;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background: #FFFDF9;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    #calligraphyCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .char-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      gap: 8px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .char-pick-btn {
+      position: relative;
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-paper);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .char-pick-btn.active {
+      background: var(--cinnabar-soft);
+      border-color: var(--cinnabar);
+      color: var(--cinnabar);
+    }
+
+    .char-pick-btn.done::after {
+      content: '✓';
+      position: absolute;
+      top: 3px;
+      right: 5px;
+      font-size: 0.7rem;
+      color: var(--jade);
+      font-weight: 800;
+    }
+
+    /* ==========================================================================
+       7. TAB 4: ĐẤU TRƯỜNG (ARENA — 4 MODES)
+       ========================================================================== */
+    .arena-mode-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .arena-mode-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .option-btn {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-card);
+      text-align: left;
+      font-size: 0.94rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+
+    .option-btn.correct {
+      background: var(--jade-soft);
+      border-color: var(--jade);
+      color: #124E3D;
+    }
+
+    .option-btn.wrong {
+      background: var(--cinnabar-soft);
+      border-color: var(--cinnabar);
+      color: #84231E;
+    }
+
+    /* Match Grid */
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .match-card {
+      min-height: 86px;
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .match-card.selected {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+      transform: scale(1.02);
+    }
+
+    .match-card.matched {
+      border-color: var(--jade);
+      background: var(--jade-soft);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .match-card.shake {
+      border-color: var(--cinnabar);
+      background: var(--cinnabar-soft);
+      animation: shakeX 0.32s ease;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    /* Tone Master */
+    .tone-btn {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 12px 10px;
+      gap: 6px;
+    }
+
+    .tone-svg {
+      width: 74px;
+      height: 36px;
+    }
+
+    /* Boss Battle */
+    .boss-arena-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+      background: linear-gradient(135deg, #1F2421 0%, #2C3531 100%);
+      color: #FBF8F3;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hp-bar-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .hp-bar-fill {
+      height: 100%;
+      transition: width 0.3s ease;
+      border-radius: 999px;
+    }
+
+    .hp-player { background: linear-gradient(90deg, #1D7A5F, #34D399); }
+    .hp-boss { background: linear-gradient(90deg, #C83E37, #F97316); }
+
+    .float-dmg {
+      position: absolute;
+      top: 16px;
+      right: 24px;
+      font-weight: 800;
+      font-size: 1.3rem;
+      pointer-events: none;
+      animation: floatUp 0.85s ease forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.15); }
+    }
+
+    /* ==========================================================================
+       8. TAB 5: HỘI THOẠI & NHẬP VAI
+       ========================================================================== */
+    .chat-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .chat-bubble {
+      max-width: 86%;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-paper);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .chat-bubble.npc {
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-bubble.user {
+      align-self: flex-end;
+      background: var(--jade-soft);
+      border-color: rgba(29, 122, 95, 0.28);
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-bubble.speaking {
+      border-color: var(--cinnabar);
+      box-shadow: 0 0 0 3px rgba(200, 62, 55, 0.14);
+    }
+
+    .vocab-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+    }
+
+    .vocab-chip:hover {
+      border-color: var(--jade);
+      background: var(--jade-soft);
+    }
+
+    /* ==========================================================================
+       9. FOOTER & RESPONSIVE / ACCESSIBILITY
+       ========================================================================== */
+    .app-footer {
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.65);
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2, .grid-3, .calligraphy-layout, .ftue-steps {
+        grid-template-columns: 1fr;
+      }
+      .boss-arena-header {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        padding: 8px 12px;
+      }
+      .tab-nav {
+        padding: 6px 8px;
+        gap: 4px;
+      }
+      .tab-btn {
+        flex-direction: column;
+        gap: 2px;
+        padding: 6px 4px;
+        font-size: 0.72rem;
+      }
+      .option-grid {
+        grid-template-columns: 1fr;
+      }
+      .match-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .fc-detail-grid {
+        grid-template-columns: 1fr;
+      }
+      .chat-bubble {
+        max-width: 96%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fallback notice when browser storage is unavailable (e.g., strict Private Browsing) -->
+  <div id="storageBanner" class="storage-banner" role="status">
+    Trình duyệt đang chặn bộ nhớ cục bộ (localStorage). Tiến trình vẫn hoạt động trong phiên này nhưng sẽ không lưu lại sau khi đóng trang.
+  </div>
+
+  <!-- ========================================================================
+       HEADER HUD & PRIMARY NAVIGATION
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-seal" aria-hidden="true">汉</div>
+        <div class="brand-text">
+          <h1>Hán Tự Vibe 2.0</h1>
+          <span class="brand-sub">Học Tiếng Trung Modern Zen</span>
+        </div>
+      </div>
+
+      <div class="hud-bar" aria-label="Thông số học tập">
+        <div class="hud-pill xp tabular" id="hudXp" title="Cấp độ và điểm kinh nghiệm">Lv.1 • 0 XP</div>
+        <div class="hud-pill streak tabular" id="hudStreak" title="Chuỗi ngày học liên tiếp">🔥 1 ngày</div>
+        <div class="hud-pill gems tabular" id="hudGems" title="Ngọc bích tích lũy">💎 0</div>
+        <div class="hud-pill voice" id="hudVoice" title="Trạng thái giọng đọc tiếng Trung">🔊 Đang kiểm tra giọng...</div>
+        <button type="button" class="hud-icon-btn" id="ambientToggleBtn" aria-pressed="false" aria-label="Bật hoặc tắt nhạc nền ngũ cung" title="Nhạc nền Thiền ngũ cung">🎵</button>
+        <button type="button" class="hud-icon-btn" id="helpFtueBtn" aria-label="Mở hướng dẫn 3 bước bắt đầu" title="Hướng dẫn nhanh">?</button>
+      </div>
+    </div>
+
+    <div class="nav-wrap">
+      <nav class="tab-nav" role="tablist" aria-label="Các phân hệ học tập">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="garden">
+          <span aria-hidden="true">🌸</span><span class="tab-label">Vườn Hán Tự</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="flashcards">
+          <span aria-hidden="true">🀄</span><span class="tab-label">Thẻ 3D</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="calligraphy">
+          <span aria-hidden="true">🖌️</span><span class="tab-label">Thư Pháp</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="arena">
+          <span aria-hidden="true">⚔️</span><span class="tab-label">Đấu Trường</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="dialogue">
+          <span aria-hidden="true">💬</span><span class="tab-label">Hội Thoại</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CONTENT PANELS
+       ======================================================================== -->
+  <main class="app-main">
+    <!-- TAB 1: VƯỜN HÁN TỰ -->
+    <section id="panel-garden" class="tab-panel active" role="tabpanel" aria-label="Vườn Hán Tự">
+      <div id="ftueCard" class="card ftue-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Chào mừng đến Hán Tự Vibe 2.0 — Bắt đầu trong 3 bước</h2>
+            <p class="card-sub">Lộ trình nhẹ nhàng mỗi ngày giúp bạn nhớ mặt chữ, chuẩn thanh điệu và phản xạ giao tiếp.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-soft" id="dismissFtueBtn">Đã hiểu, ẩn hướng dẫn</button>
+        </div>
+        <div class="ftue-steps">
+          <div class="ftue-step">
+            <strong>Bước 1 • Lật Thẻ 3D & Nghe Chuẩn</strong>
+            Vào mục <em>Thẻ 3D</em> để nghe giọng phổ thông (1.0x / 0.65x), xem màu thanh điệu, Hán-Việt và phân tích bộ thủ.
+          </div>
+          <div class="ftue-step">
+            <strong>Bước 2 • Luyện Nét Thư Pháp</strong>
+            Mở khung ô <em>Điền Tự Cách (田字格)</em> để tập viết chữ có hướng dẫn mờ và nhận +10 XP mỗi chữ mới trong ngày.
+          </div>
+          <div class="ftue-step">
+            <strong>Bước 3 • Thử Sức Đấu Trường & Hội Thoại</strong>
+            Chơi 4 chế độ Đấu Trường (kể cả Boss Mặc Long) và nhập vai 3 tình huống đời sống để nuôi cây Mai nở hoa.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Plum Blossom Tree & Level Progress -->
+        <div class="card garden-stage-wrap">
+          <div style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-cinnabar" id="treeStageBadge">Giai đoạn 1 • Hạt mầm</span>
+            <span class="badge badge-jade tabular" id="masteredCountBadge">0 / 24 từ đã thuộc</span>
+          </div>
+
+          <div class="tree-svg-box" id="plumTreeContainer" aria-label="Cây Hoa Mai phát triển theo XP"></div>
+
+          <div style="width: 100%; text-align: left;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px;">
+              <strong id="gardenLevelText" class="tabular">Cấp độ 1</strong>
+              <span id="gardenXpNext" class="tabular" style="color: var(--ink-muted);">0 / 100 XP</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="gardenXpBar" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="stat-mini-grid">
+            <div class="stat-mini">
+              <span class="val tabular" id="statTotalWins">0</span>
+              <span class="lbl">Chiến thắng</span>
+            </div>
+            <div class="stat-mini">
+              <span class="val tabular" id="statBossWins">0</span>
+              <span class="lbl">Hạ Boss</span>
+            </div>
+            <div class="stat-mini">
+              <span class="val tabular" id="statPracticedToday">0</span>
+              <span class="lbl">Chữ viết hôm nay</span>
+            </div>
+          </div>
+
+          <div style="width: 100%; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+            <span style="font-size: 0.84rem; color: var(--ink-muted);">Dùng Ngọc Bích để tăng tốc cây Mai:</span>
+            <button type="button" class="btn btn-indigo btn-sm tabular" id="exchangeGemsBtn">Đổi 10 💎 → +50 XP</button>
+          </div>
+        </div>
+
+        <!-- Daily Quests -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Nhiệm Vụ Hằng Ngày</h2>
+              <p class="card-sub">Tự động làm mới theo ngày trên thiết bị. Nhận thưởng 1 lần/ngày cho mỗi nhiệm vụ.</p>
+            </div>
+            <span class="badge tabular" id="questDateBadge">Hôm nay</span>
+          </div>
+
+          <div id="dailyQuestsList"></div>
+
+          <div class="notice-box" style="margin-top: 12px;">
+            <strong>Mẹo màu thanh điệu:</strong>
+            <span class="tone-1" style="font-weight:700;">Thanh 1 (Đỏ)</span> •
+            <span class="tone-2" style="font-weight:700;">Thanh 2 (Ngọc)</span> •
+            <span class="tone-3" style="font-weight:700;">Thanh 3 (Chàm)</span> •
+            <span class="tone-4" style="font-weight:700;">Thanh 4 (Hổ phách)</span> •
+            <span class="tone-0" style="font-weight:700;">Khinh thanh (Xám)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: THẺ 3D (FLASHCARDS) -->
+    <section id="panel-flashcards" class="tab-panel" role="tabpanel" aria-label="Thẻ 3D">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Thẻ Ghi Nhớ 3D (24 Từ HSK 1–2)</h2>
+            <p class="card-sub">Chạm vào thẻ để lật xem Hán-Việt, bộ thủ và câu ví dụ thực tế.</p>
+          </div>
+          <div class="pill-row">
+            <button type="button" class="filter-pill" id="fcUnmasteredToggle">Chỉ xem chưa thuộc</button>
+            <span class="badge tabular" id="fcCounter">1 / 24</span>
+          </div>
+        </div>
+
+        <div class="pill-row" id="fcCategoryFilters" style="margin-bottom: 10px;"></div>
+
+        <div id="fcEmptyState" class="notice-box" style="display:none; text-align:center; margin: 20px 0;">
+          Bạn đã đánh dấu thuộc tất cả từ trong bộ lọc này. Hãy tắt bộ lọc "Chỉ xem chưa thuộc" để ôn tập lại.
+        </div>
+
+        <div id="fcStageWrap">
+          <div class="flashcard-stage">
+            <div class="flashcard-inner" id="flashcardInner" tabindex="0" role="button" aria-label="Lật thẻ từ vựng 3D">
+              <!-- Front Face -->
+              <div class="flashcard-face flashcard-front">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span class="badge" id="fcCatBadge">Giao tiếp</span>
+                  <span class="badge tabular" id="fcStrokeBadge">13 nét</span>
+                </div>
+
+                <div>
+                  <div class="fc-hanzi zh" id="fcHanzi">你好</div>
+                  <div class="fc-pinyin" id="fcPinyin"></div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;">
+                  <button type="button" class="btn btn-sm btn-jade" id="fcSpeakNormal">🔊 Nghe 1.0x</button>
+                  <button type="button" class="btn btn-sm btn-soft" id="fcSpeakSlow">🐢 Chậm 0.65x</button>
+                  <button type="button" class="btn btn-sm btn-soft" id="fcFlipFrontBtn">↻ Lật thẻ</button>
+                </div>
+              </div>
+
+              <!-- Back Face -->
+              <div class="flashcard-face flashcard-back">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <strong class="zh" id="fcBackHanzi" style="font-size: 1.35rem;">你好</strong>
+                  <span class="badge badge-amber" id="fcHanViet">Hán-Việt: Nhĩ Hảo</span>
+                </div>
+
+                <div style="text-align: center; margin: 6px 0;">
+                  <div id="fcMeaning" style="font-size: 1.35rem; font-weight: 700; color: var(--ink);">Xin chào</div>
+                  <div id="fcBackPinyin" style="font-size: 1rem; font-weight: 600; margin-top: 2px;"></div>
+                </div>
+
+                <div class="fc-detail-grid">
+                  <div class="fc-detail-box">
+                    <span class="k">Phân tích bộ thủ & cấu tạo</span>
+                    <span id="fcRadical">亻(nhân đứng) + 尔; 女(nữ) + 子(tử)</span>
+                  </div>
+                  <div class="fc-detail-box">
+                    <span class="k">Thông tin nét & chủ đề</span>
+                    <span id="fcMetaInfo">13 nét • Giao tiếp</span>
+                  </div>
+                </div>
+
+                <div class="fc-example">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                    <strong class="zh" id="fcExZh" style="font-size: 1rem;">你好，很高兴认识你！</strong>
+                    <button type="button" class="btn btn-sm btn-soft" id="fcSpeakExample" style="min-height: 36px; padding: 4px 10px;">🔊 Ví dụ</button>
+                  </div>
+                  <div id="fcExPinyin" style="font-size: 0.82rem; color: var(--indigo); margin-top: 2px;"></div>
+                  <div id="fcExVi" style="font-size: 0.84rem; color: var(--ink-muted); margin-top: 2px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px;">
+            <button type="button" class="btn" id="fcPrevBtn">← Thẻ trước</button>
+            <button type="button" class="btn" id="fcMasterBtn">☆ Đánh dấu đã thuộc</button>
+            <button type="button" class="btn" id="fcNextBtn">Thẻ tiếp →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: THƯ PHÁP (CALLIGRAPHY) -->
+    <section id="panel-calligraphy" class="tab-panel" role="tabpanel" aria-label="Thư Pháp">
+      <div class="calligraphy-layout">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Luyện Viết Điền Tự Cách (田字格)</h2>
+              <p class="card-sub">Nét bút thay đổi độ đậm theo tốc độ tay. Hỗ trợ chuột và cảm ứng.</p>
+            </div>
+            <span class="badge badge-jade" id="calPracticeStatus">Chưa luyện hôm nay</span>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; padding: 10px 14px; background: var(--bg-soft); border-radius: var(--radius-sm);">
+            <div>
+              <span class="zh" id="calActiveChar" style="font-size: 1.9rem; font-weight: 700; margin-right: 10px;">你</span>
+              <span id="calActivePinyin" style="font-weight: 700; font-size: 1rem;"></span>
+              <span id="calActiveMeaning" style="color: var(--ink-muted); font-size: 0.9rem; margin-left: 8px;"></span>
+            </div>
+            <button type="button" class="btn btn-sm btn-soft" id="calSpeakBtn">🔊 Nghe</button>
+          </div>
+
+          <div class="canvas-frame">
+            <canvas id="calligraphyCanvas" aria-label="Khung tập viết chữ Hán Điền Tự Cách"></canvas>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px;">
+            <button type="button" class="btn btn-sm" id="calGuideToggle">👁️ Ẩn chữ mẫu mờ</button>
+            <button type="button" class="btn btn-sm" id="calUndoBtn">↩ Hoàn tác nét</button>
+            <button type="button" class="btn btn-sm" id="calClearBtn">🗑️ Xóa khung</button>
+            <button type="button" class="btn btn-jade" id="calCompleteBtn">✓ Hoàn thành chữ (+10 XP)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Chọn Chữ Luyện Viết</h2>
+              <p class="card-sub">Dấu ✓ xanh đánh dấu chữ đã nhận thưởng +10 XP trong hôm nay.</p>
+            </div>
+          </div>
+
+          <div class="char-selector-grid" id="calCharGrid"></div>
+
+          <div class="notice-box" style="margin-top: 14px;">
+            <strong id="calRadicalTitle">Phân tích bộ thủ:</strong>
+            <div id="calRadicalBody" style="margin-top: 4px; color: var(--ink-muted);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ĐẤU TRƯỜNG (ARENA — 4 MODES) -->
+    <section id="panel-arena" class="tab-panel" role="tabpanel" aria-label="Đấu Trường">
+      <!-- Arena Hub -->
+      <div id="arenaHub">
+        <div class="card" style="margin-bottom: 16px;">
+          <h2 class="card-title">Đấu Trường Hán Tự — 4 Chế Độ Sẵn Sàng</h2>
+          <p class="card-sub">Rèn phản xạ nhận mặt chữ, ghép cặp, nghe thanh điệu và quyết đấu Boss cổ phong để tích lũy XP & Ngọc Bích.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card arena-mode-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span class="badge badge-cinnabar">10 Câu Hỏi</span>
+                <span class="badge tabular" id="hubQuizWins">Đã thắng: 0</span>
+              </div>
+              <h3 class="card-title">⚡ Trắc Nghiệm Tốc Độ</h3>
+              <p class="card-sub">Kiểm tra nghĩa Việt, Pinyin và Hán tự trong 10 câu hỏi. Có giải thích chi tiết ngay khi chọn sai.</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-arena-start="quiz">Bắt đầu Trắc Nghiệm</button>
+          </div>
+
+          <div class="card arena-mode-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span class="badge badge-jade">6 Cặp • 12 Thẻ</span>
+                <span class="badge tabular" id="hubMatchWins">Đã thắng: 0</span>
+              </div>
+              <h3 class="card-title">🔗 Liên Hoàn Ghép Đôi</h3>
+              <p class="card-sub">Ghép Hán tự với nghĩa tiếng Việt. Tự phát âm khi chạm chữ Hán, ẩn Pinyin để nhận thêm XP thưởng.</p>
+            </div>
+            <button type="button" class="btn btn-jade" data-arena-start="match">Bắt đầu Ghép Đôi</button>
+          </div>
+
+          <div class="card arena-mode-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span class="badge badge-indigo">4 Thanh Điệu</span>
+                <span class="badge tabular" id="hubToneWins">Đã thắng: 0</span>
+              </div>
+              <h3 class="card-title">🎼 Bậc Thầy Thanh Điệu</h3>
+              <p class="card-sub">10 vòng cân bằng 4 thanh điệu với biểu đồ cao độ (55, 35, 214, 51), phím tắt 1–4 và chế độ Nghe Mù (+50%).</p>
+            </div>
+            <button type="button" class="btn btn-indigo" data-arena-start="tone">Bắt đầu Thanh Điệu</button>
+          </div>
+
+          <div class="card arena-mode-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span class="badge badge-amber">3 Cấp Độ Boss</span>
+                <span class="badge tabular" id="hubBossWins">Hạ Boss: 0</span>
+              </div>
+              <h3 class="card-title">🐉 Quyết Đấu Boss: Mặc Long Hộ Pháp</h3>
+              <p class="card-sub">Đối đầu 墨龙护法 qua 3 giai đoạn leo thang, bạo kích khi Combo ≥ 3 và danh sách ôn tập các từ đánh trượt.</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-arena-start="boss">Vào Quyết Đấu Boss</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Arena Stage -->
+      <div id="arenaStage" style="display: none;"></div>
+    </section>
+
+    <!-- TAB 5: HỘI THOẠI THỰC TẾ & NHẬP VAI -->
+    <section id="panel-dialogue" class="tab-panel" role="tabpanel" aria-label="Hội Thoại Thực Tế và Nhập Vai">
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Hội Thoại Thực Tế & Nhập Vai</h2>
+            <p class="card-sub">3 tình huống giao tiếp đời sống tự nhiên. Chuyển đổi linh hoạt giữa Nghe mẫu và Nhập vai thực chiến.</p>
+          </div>
+          <div class="pill-row">
+            <button type="button" class="filter-pill active" id="dlgModeListen">🎧 Nghe & Đọc Mẫu</button>
+            <button type="button" class="filter-pill" id="dlgModeRoleplay">🎭 Nhập Vai Thực Chiến</button>
+          </div>
+        </div>
+
+        <div class="pill-row" id="dlgScenarioSelector"></div>
+      </div>
+
+      <div id="dialogueContent"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    HAN TU VIBE 2.0 — RELEASE CANDIDATE 1 • Lưu tiến trình cục bộ trên trình duyệt
+  </footer>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. VERIFIED HSK 1–2 LEARNING DATASET (24 ITEMS, BALANCED 6x4 TONES)
+         ======================================================================== */
+      const VOCAB_DATA = [
+        // --- TONE 1 (6 items) ---
+        {
+          id: 'v01', hanzi: '今天', pinyin: 'jīntiān', syllables: ['jīn', 'tiān'],
+          focusChar: '今', focusPinyin: 'jīn', focusTone: 1,
+          hanViet: 'Kim Thiên', meaning: 'Hôm nay',
+          radical: '人(nhân) + 乛; 一 + 大(đại)', strokes: 8, category: 'Số & Thời gian',
+          exampleZh: '今天天气很好。', examplePinyin: 'Jīntiān tiānqì hěn hǎo.', exampleVi: 'Thời tiết hôm nay rất đẹp.'
+        },
+        {
+          id: 'v02', hanzi: '星期', pinyin: 'xīngqī', syllables: ['xīng', 'qī'],
+          focusChar: '星', focusPinyin: 'xīng', focusTone: 1,
+          hanViet: 'Tinh Kỳ', meaning: 'Tuần lễ / Thứ',
+          radical: '日(nhật) + 生(sinh); 其 + 月(nguyệt)', strokes: 21, category: 'Số & Thời gian',
+          exampleZh: '今天是星期几？', examplePinyin: 'Jīntiān shì xīngqī jǐ?', exampleVi: 'Hôm nay là thứ mấy?'
+        },
+        {
+          id: 'v03', hanzi: '工作', pinyin: 'gōngzuò', syllables: ['gōng', 'zuò'],
+          focusChar: '工', focusPinyin: 'gōng', focusTone: 1,
+          hanViet: 'Công Tác', meaning: 'Công việc / Làm việc',
+          radical: '工(công); 亻(nhân đứng) + 乍', strokes: 10, category: 'Cảm xúc & Hành động',
+          exampleZh: '我很喜欢现在的工作。', examplePinyin: 'Wǒ hěn xǐhuan xiànzài de gōngzuò.', exampleVi: 'Tôi rất thích công việc hiện tại.'
+        },
+        {
+          id: 'v04', hanzi: '飞机', pinyin: 'fēijī', syllables: ['fēi', 'jī'],
+          focusChar: '飞', focusPinyin: 'fēi', focusTone: 1,
+          hanViet: 'Phi Cơ', meaning: 'Máy bay',
+          radical: '飞(phi); 木(mộc) + 几', strokes: 9, category: 'Đời sống & Du lịch',
+          exampleZh: '我们坐飞机去北京。', examplePinyin: 'Wǒmen zuò fēijī qù Běijīng.', exampleVi: 'Chúng tôi đi máy bay đến Bắc Kinh.'
+        },
+        {
+          id: 'v05', hanzi: '医院', pinyin: 'yīyuàn', syllables: ['yī', 'yuàn'],
+          focusChar: '医', focusPinyin: 'yī', focusTone: 1,
+          hanViet: 'Y Viện', meaning: 'Bệnh viện',
+          radical: '匚 + 矢(thỉ); 阝(phụ) + 完', strokes: 16, category: 'Đời sống & Du lịch',
+          exampleZh: '请问，最近的医院在哪儿？', examplePinyin: 'Qǐngwèn, zuìjìn de yīyuàn zài nǎr?', exampleVi: 'Xin hỏi, bệnh viện gần nhất ở đâu?'
+        },
+        {
+          id: 'v06', hanzi: '喝茶', pinyin: 'hē chá', syllables: ['hē', 'chá'],
+          focusChar: '喝', focusPinyin: 'hē', focusTone: 1,
+          hanViet: 'Hát Trà', meaning: 'Uống trà',
+          radical: '口(khẩu) + 曷; 艹(thảo) + 人 + 木', strokes: 21, category: 'Ẩm thực',
+          exampleZh: '下午我们一起喝茶吧。', examplePinyin: 'Xiàwǔ wǒmen yìqǐ hē chá ba.', exampleVi: 'Buổi chiều chúng ta cùng uống trà nhé.'
+        },
+
+        // --- TONE 2 (6 items) ---
+        {
+          id: 'v07', hanzi: '朋友', pinyin: 'péngyou', syllables: ['péng', 'you'],
+          focusChar: '朋', focusPinyin: 'péng', focusTone: 2,
+          hanViet: 'Bằng Hữu', meaning: 'Bạn bè',
+          radical: '月(nguyệt) + 月; 𠂇 + 又(hựu)', strokes: 12, category: 'Con người',
+          exampleZh: '他是我的好朋友。', examplePinyin: 'Tā shì wǒ de hǎo péngyou.', exampleVi: 'Anh ấy là bạn thân của tôi.'
+        },
+        {
+          id: 'v08', hanzi: '学生', pinyin: 'xuéshēng', syllables: ['xué', 'shēng'],
+          focusChar: '学', focusPinyin: 'xué', focusTone: 2,
+          hanViet: 'Học Sinh', meaning: 'Học sinh / Sinh viên',
+          radical: '⺍ + 冖 + 子(tử); 生(sinh)', strokes: 13, category: 'Con người',
+          exampleZh: '我是越南大学生。', examplePinyin: 'Wǒ shì Yuènán dàxuéshēng.', exampleVi: 'Tôi là sinh viên đại học Việt Nam.'
+        },
+        {
+          id: 'v09', hanzi: '十六', pinyin: 'shíliù', syllables: ['shí', 'liù'],
+          focusChar: '十', focusPinyin: 'shí', focusTone: 2,
+          hanViet: 'Thập Lục', meaning: 'Số 16',
+          radical: '十(thập); 亠(đầu) + 八(bát)', strokes: 6, category: 'Số & Thời gian',
+          exampleZh: '这杯奶茶十六块钱。', examplePinyin: 'Zhè bēi nǎichá shíliù kuài qián.', exampleVi: 'Ly trà sữa này giá 16 tệ.'
+        },
+        {
+          id: 'v10', hanzi: '明天', pinyin: 'míngtiān', syllables: ['míng', 'tiān'],
+          focusChar: '明', focusPinyin: 'míng', focusTone: 2,
+          hanViet: 'Minh Thiên', meaning: 'Ngày mai',
+          radical: '日(nhật) + 月(nguyệt); 一 + 大', strokes: 12, category: 'Số & Thời gian',
+          exampleZh: '明天见，路上小心！', examplePinyin: 'Míngtiān jiàn, lùshang xiǎoxīn!', exampleVi: 'Hẹn gặp ngày mai, đi đường cẩn thận nhé!'
+        },
+        {
+          id: 'v11', hanzi: '明白', pinyin: 'míngbai', syllables: ['míng', 'bai'],
+          focusChar: '白', focusPinyin: 'bái', focusTone: 2,
+          hanViet: 'Minh Bạch', meaning: 'Hiểu rõ',
+          radical: '日(nhật) + 月(nguyệt); 白(bạch)', strokes: 13, category: 'Cảm xúc & Hành động',
+          exampleZh: '谢谢你，我完全明白了。', examplePinyin: 'Xièxie nǐ, wǒ wánquán míngbai le.', exampleVi: 'Cảm ơn bạn, tôi hiểu hoàn toàn rồi.'
+        },
+        {
+          id: 'v12', hanzi: '学习', pinyin: 'xuéxí', syllables: ['xué', 'xí'],
+          focusChar: '习', focusPinyin: 'xí', focusTone: 2,
+          hanViet: 'Học Tập', meaning: 'Học tập',
+          radical: '⺍ + 冖 + 子; 习(tập)', strokes: 11, category: 'Cảm xúc & Hành động',
+          exampleZh: '我每天学习十五分钟中文。', examplePinyin: 'Wǒ měitiān xuéxí shíwǔ fēnzhōng Zhōngwén.', exampleVi: 'Mỗi ngày tôi học tiếng Trung 15 phút.'
+        },
+
+        // --- TONE 3 (6 items) ---
+        {
+          id: 'v13', hanzi: '你好', pinyin: 'nǐ hǎo', syllables: ['nǐ', 'hǎo'],
+          focusChar: '好', focusPinyin: 'hǎo', focusTone: 3,
+          hanViet: 'Nhĩ Hảo', meaning: 'Xin chào',
+          radical: '亻(nhân đứng) + 尔; 女(nữ) + 子(tử)', strokes: 13, category: 'Giao tiếp',
+          exampleZh: '你好！请问你贵姓？', examplePinyin: 'Nǐ hǎo! Qǐngwèn nǐ guìxìng?', exampleVi: 'Xin chào! Xin hỏi bạn họ gì?'
+        },
+        {
+          id: 'v14', hanzi: '老师', pinyin: 'lǎoshī', syllables: ['lǎo', 'shī'],
+          focusChar: '老', focusPinyin: 'lǎo', focusTone: 3,
+          hanViet: 'Lão Sư', meaning: 'Giáo viên',
+          radical: '耂(lão) + 匕; 刂 + 币', strokes: 12, category: 'Con người',
+          exampleZh: '王老师教我们说中文。', examplePinyin: 'Wáng lǎoshī jiāo wǒmen shuō Zhōngwén.', exampleVi: 'Cô Vương dạy chúng tôi nói tiếng Trung.'
+        },
+        {
+          id: 'v15', hanzi: '水果', pinyin: 'shuǐguǒ', syllables: ['shuǐ', 'guǒ'],
+          focusChar: '水', focusPinyin: 'shuǐ', focusTone: 3,
+          hanViet: 'Thủy Quả', meaning: 'Trái cây / Hoa quả',
+          radical: '水(thủy); 田(điền) + 木(mộc)', strokes: 12, category: 'Ẩm thực',
+          exampleZh: '夏天我喜欢吃新鲜水果。', examplePinyin: 'Xiàtiān wǒ xǐhuan chī xīnxiān shuǐguǒ.', exampleVi: 'Mùa hè tôi thích ăn trái cây tươi.'
+        },
+        {
+          id: 'v16', hanzi: '奶茶', pinyin: 'nǎichá', syllables: ['nǎi', 'chá'],
+          focusChar: '奶', focusPinyin: 'nǎi', focusTone: 3,
+          hanViet: 'Nãi Trà', meaning: 'Trà sữa',
+          radical: '女(nữ) + 乃; 艹(thảo) + 人 + 木', strokes: 14, category: 'Ẩm thực',
+          exampleZh: '我要一杯少糖珍珠奶茶。', examplePinyin: 'Wǒ yào yì bēi shǎotáng zhēnzhū nǎichá.', exampleVi: 'Cho tôi một ly trà sữa trân châu ít đường.'
+        },
+        {
+          id: 'v17', hanzi: '喜欢', pinyin: 'xǐhuan', syllables: ['xǐ', 'huan'],
+          focusChar: '喜', focusPinyin: 'xǐ', focusTone: 3,
+          hanViet: 'Hỉ Hoan', meaning: 'Thích',
+          radical: '士 + 口 + 丷; 又(hựu) + 欠(khiếm)', strokes: 18, category: 'Cảm xúc & Hành động',
+          exampleZh: '你喜欢喝咖啡还是喝茶？', examplePinyin: 'Nǐ xǐhuan hē kāfēi háishi hē chá?', exampleVi: 'Bạn thích uống cà phê hay uống trà?'
+        },
+        {
+          id: 'v18', hanzi: '旅游', pinyin: 'lǚyóu', syllables: ['lǚ', 'yóu'],
+          focusChar: '旅', focusPinyin: 'lǚ', focusTone: 3,
+          hanViet: 'Lữ Du', meaning: 'Du lịch',
+          radical: '方(phương) + 𠂉 + 氏; 氵(thủy) + 斿', strokes: 22, category: 'Đời sống & Du lịch',
+          exampleZh: '我明年想去上海旅游。', examplePinyin: 'Wǒ míngnián xiǎng qù Shànghǎi lǚyóu.', exampleVi: 'Năm sau tôi muốn đi du lịch Thượng Hải.'
+        },
+
+        // --- TONE 4 (6 items) ---
+        {
+          id: 'v19', hanzi: '谢谢', pinyin: 'xièxie', syllables: ['xiè', 'xie'],
+          focusChar: '谢', focusPinyin: 'xiè', focusTone: 4,
+          hanViet: 'Tạ Tạ', meaning: 'Cảm ơn',
+          radical: '讠(ngôn) + 射(xạ)', strokes: 24, category: 'Giao tiếp',
+          exampleZh: '谢谢你的帮助，不客气！', examplePinyin: 'Xièxie nǐ de bāngzhù, bú kèqi!', exampleVi: 'Cảm ơn sự giúp đỡ của bạn, đừng khách sáo!'
+        },
+        {
+          id: 'v20', hanzi: '再见', pinyin: 'zàijiàn', syllables: ['zài', 'jiàn'],
+          focusChar: '见', focusPinyin: 'jiàn', focusTone: 4,
+          hanViet: 'Tái Kiến', meaning: 'Tạm biệt',
+          radical: '一 + 冂 + 土; 见(kiến)', strokes: 10, category: 'Giao tiếp',
+          exampleZh: '时间不早了，我们再见吧。', examplePinyin: 'Shíjiān bù zǎo le, wǒmen zàijiàn ba.', exampleVi: 'Cũng muộn rồi, tạm biệt nhé.'
+        },
+        {
+          id: 'v21', hanzi: '对不起', pinyin: 'duìbuqǐ', syllables: ['duì', 'bu', 'qǐ'],
+          focusChar: '对', focusPinyin: 'duì', focusTone: 4,
+          hanViet: 'Đối Bất Khởi', meaning: 'Xin lỗi',
+          radical: '又 + 寸(thốn); 不; 走(tẩu) + 己', strokes: 19, category: 'Giao tiếp',
+          exampleZh: '对不起，我来晚了。', examplePinyin: 'Duìbuqǐ, wǒ lái wǎn le.', exampleVi: 'Xin lỗi, tôi đến muộn rồi.'
+        },
+        {
+          id: 'v22', hanzi: '快乐', pinyin: 'kuàilè', syllables: ['kuài', 'lè'],
+          focusChar: '快', focusPinyin: 'kuài', focusTone: 4,
+          hanViet: 'Khoái Lạc', meaning: 'Vui vẻ / Hạnh phúc',
+          radical: '忄(tâm đứng) + 夬; 乐(lạc)', strokes: 12, category: 'Cảm xúc & Hành động',
+          exampleZh: '祝你生日快乐！', examplePinyin: 'Zhù nǐ shēngrì kuàilè!', exampleVi: 'Chúc bạn sinh nhật vui vẻ!'
+        },
+        {
+          id: 'v23', hanzi: '面条', pinyin: 'miàntiáo', syllables: ['miàn', 'tiáo'],
+          focusChar: '面', focusPinyin: 'miàn', focusTone: 4,
+          hanViet: 'Diện Điều', meaning: 'Mì sợi',
+          radical: '面(diện); 夂 + 木(mộc)', strokes: 16, category: 'Ẩm thực',
+          exampleZh: '这家的牛肉面条非常好吃。', examplePinyin: 'Zhè jiā de niúròu miàntiáo fēicháng hǎochī.', exampleVi: 'Mì bò của quán này rất ngon.'
+        },
+        {
+          id: 'v24', hanzi: '电影', pinyin: 'diànyǐng', syllables: ['diàn', 'yǐng'],
+          focusChar: '电', focusPinyin: 'diàn', focusTone: 4,
+          hanViet: 'Điện Ảnh', meaning: 'Phim ảnh',
+          radical: '电(điện); 景(cảnh) + 彡(sam)', strokes: 20, category: 'Đời sống & Du lịch',
+          exampleZh: '周末我们去看电影好吗？', examplePinyin: 'Zhōumò wǒmen qù kàn diànyǐng hǎo ma?', exampleVi: 'Cuối tuần chúng ta đi xem phim được không?'
+        }
+      ];
+
+      /* ========================================================================
+         2. DIALOGUE SCENARIOS (3 SCENARIOS x 6 TURNS EACH)
+         ======================================================================== */
+      const DIALOGUE_SCENARIOS = [
+        {
+          id: 'milktea',
+          title: 'Gọi Trà Sữa',
+          zhTitle: '买奶茶',
+          level: 'HSK 1–2',
+          context: 'Bạn bước vào tiệm trà sữa ở Thượng Hải và gọi đồ uống theo khẩu vị.',
+          vocab: [
+            { zh: '奶茶', py: 'nǎichá', vi: 'trà sữa' },
+            { zh: '珍珠', py: 'zhēnzhū', vi: 'trân châu' },
+            { zh: '少糖', py: 'shǎotáng', vi: 'ít đường' },
+            { zh: '去冰', py: 'qùbīng', vi: 'không đá' },
+            { zh: '扫码', py: 'sǎomǎ', vi: 'quét mã' }
+          ],
+          turns: [
+            {
+              speaker: 'npc', name: 'Nhân viên',
+              zh: '你好！欢迎光临，请问你想喝点什么？',
+              py: 'Nǐ hǎo! Huānyíng guānglín, qǐngwèn nǐ xiǎng hē diǎn shénme?',
+              vi: 'Xin chào! Chào mừng quý khách, xin hỏi bạn muốn uống gì ạ?'
+            },
+            {
+              speaker: 'user', name: 'Bạn',
+              zh: '你好，我要一杯珍珠奶茶。',
+              py: 'Nǐ hǎo, wǒ yào yì bēi zhēnzhū nǎichá.',
+              vi: 'Xin chào, cho tôi một ly trà sữa trân châu.',
+              options: [
+                { zh: '你好，我要一杯珍珠奶茶。', py: 'Nǐ hǎo, wǒ yào yì bēi zhēnzhū nǎichá.', correct: true },
+                { zh: '对不起，我明天去医院。', py: 'Duìbuqǐ, wǒ míngtiān qù yīyuàn.', correct: false, reason: 'Câu này nghĩa là "Xin lỗi, ngày mai tôi đi bệnh viện" — không phù hợp khi gọi đồ uống.' },
+                { zh: '再见，今天星期三。', py: 'Zàijiàn, jīntiān xīngqīsān.', correct: false, reason: 'Câu này nói lời tạm biệt và ngày trong tuần, không phải cách gọi trà sữa.' }
+              ]
+            },
+            {
+              speaker: 'npc', name: 'Nhân viên',
+              zh: '好的，大杯还是中杯？甜度和冰块怎么选？',
+              py: 'Hǎo de, dàbēi háishi zhōngbēi? Tiándù hé bīngkuài zěnme xuǎn?',
+              vi: 'Vâng ạ, ly lớn hay ly vừa? Độ ngọt và đá bạn chọn thế nào?'
+            },
+            {
+              speaker: 'user', name: 'Bạn',
+              zh: '中杯，少糖，去冰，谢谢。',
+              py: 'Zhōngbēi, shǎotáng, qùbīng, xièxie.',
+              vi: 'Ly vừa, ít đường, không đá, cảm ơn.',
+              options: [
+                { zh: '中杯，少糖，去冰，谢谢。', py: 'Zhōngbēi, shǎotáng, qùbīng, xièxie.', correct: true },
+                { zh: '我喜欢看电影和旅游。', py: 'Wǒ xǐhuan kàn diànyǐng hé lǚyóu.', correct: false, reason: 'Câu này nói về sở thích xem phim và du lịch, chưa trả lời cỡ ly, đường và đá.' },
+                { zh: '这碗面条非常好吃。', py: 'Zhè wǎn miàntiáo fēicháng hǎochī.', correct: false, reason: 'Câu này khen tô mì ngon, không khớp câu hỏi chọn cỡ ly và độ ngọt.' }
+              ]
+            },
+            {
+              speaker: 'npc', name: 'Nhân viên',
+              zh: '一共十六块钱，请在这边扫码支付。',
+              py: 'Yígòng shíliù kuài qián, qǐng zài zhèbiān sǎomǎ zhīfù.',
+              vi: 'Tổng cộng 16 tệ, mời bạn quét mã thanh toán bên này.'
+            },
+            {
+              speaker: 'user', name: 'Bạn',
+              zh: '付好了，谢谢你！',
+              py: 'Fù hǎo le, xièxie nǐ!',
+              vi: 'Tôi thanh toán xong rồi, cảm ơn bạn!',
+              options: [
+                { zh: '付好了，谢谢你！', py: 'Fù hǎo le, xièxie nǐ!', correct: true },
+                { zh: '请问医院在哪儿？', py: 'Qǐngwèn yīyuàn zài nǎr?', correct: false, reason: 'Bạn đang thanh toán trà sữa, nên xác nhận đã trả tiền (付好了) và cảm ơn.' },
+                { zh: '他是我的好朋友。', py: 'Tā shì wǒ de hǎo péngyou.', correct: false, reason: 'Câu này giới thiệu bạn thân, không liên quan đến việc thanh toán.' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'taxi',
+          title: 'Bắt Taxi & Hỏi Đường',
+          zhTitle: '打车问路',
+          level: 'HSK 1–2',
+          context: 'Bạn lên xe taxi để đến khách sạn gần ga tàu điện ngầm và hỏi thời gian di chuyển.',
+          vocab: [
+            { zh: '师傅', py: 'shīfu', vi: 'bác tài' },
+            { zh: '地铁站', py: 'dìtiězhàn', vi: 'ga tàu điện ngầm' },
+            { zh: '大概', py: 'dàgài', vi: 'khoảng chừng' },
+            { zh: '前面', py: 'qiánmiàn', vi: 'phía trước' },
+            { zh: '停一下', py: 'tíng yíxià', vi: 'dừng một chút' }
+          ],
+          turns: [
+            {
+              speaker: 'npc', name: 'Bác tài',
+              zh: '你好，请问去哪儿？',
+              py: 'Nǐ hǎo, qǐngwèn qù nǎr?',
+              vi: 'Chào bạn, xin hỏi đi đâu ạ?'
+            },
+            {
+              speaker: 'user', name: 'Bạn',
+              zh: '师傅你好，我去人民广场地铁站。',
+              py: 'Shīfu nǐ hǎo, wǒ qù Rénmín Guǎngchǎng dìtiězhàn.',
+              vi: 'Chào bác tài, tôi đi ga tàu điện ngầm Quảng trường Nhân Dân.',
+              options: [
+                { zh: '师傅你好，我去人民广场地铁站。', py: 'Shīfu nǐ hǎo, wǒ qù Rénmín Guǎngchǎng dìtiězhàn.', correct: true },
+                { zh: '我要一杯热茶和水果。', py: 'Wǒ yào yì bēi rèchá hé shuǐguǒ.', correct: false, reason: 'Bác tài đang hỏi điểm đến (去哪儿), bạn cần nêu địa chỉ muốn tới.' },
+                { zh: '今天星期五，我很快乐。', py: 'Jīntiān xīngqīwǔ, wǒ hěn kuàilè.', correct: false, reason: 'Câu này chỉ nói hôm nay thứ Sáu và vui vẻ, chưa báo điểm đến.' }
+              ]
+            },
+            {
+              speaker: 'npc', name: 'Bác tài',
+              zh: '没问题，请系好安全带。',
+              py: 'Méi wèntí, qǐng jì hǎo ānquándài.',
+              vi: 'Không vấn đề, mời bạn thắt dây an toàn nhé.'
+            },
+            {
+              speaker: 'user', name: 'Bạn',
+              zh: '好的。请问到那儿大概要多久？',
+              py: 'Hǎo de. Qǐngwèn dào nàr dàgài yào duōjiǔ?',
+              vi: 'Vâng. Xin hỏi đến đó mất khoảng bao lâu ạ?',
+              options: [
+                { zh: '好的。请问到那儿大概要多久？', py: 'Hǎo de. Qǐngwèn dào nàr dàgài yào duōjiǔ?', correct: true },
+                { zh: '王老师教我们学习中文。', py: 'Wáng lǎoshī jiāo wǒmen xuéxí Zhōngwén.', correct: false, reason: 'Câu này nói về cô Vương dạy tiếng Trung, không phù hợp khi đang đi taxi.' },
+                { zh: '对不起，我不明白你的名字。', py: 'Duìbuqǐ, wǒ bù míngbai nǐ de míngzi.', correct: false, reason: 'Bác tài nhắc thắt dây an toàn, phản hồi tự nhiên là đồng ý (好的) và hỏi thời gian.' }
+              ]
+            },
+            {
+              speaker: 'npc', name: 'Bác tài',
+              zh: '现在不堵车，大概十五分钟就到了。',
+              py: 'Xiànzài bù dǔchē, dàgài shíwǔ fēnzhōng jiù dào le.',
+              vi: 'Giờ không kẹt xe, khoảng 15 phút là tới.'
+            },
+            {
+              speaker: 'user', name: 'Bạn',
+              zh: '太好了，到了前面路口停一下就行，谢谢师傅！',
+              py: 'Tài hǎo le, dào le qiánmiàn lùkǒu tíng yíxià jiù xíng, xièxie shīfu!',
+              vi: 'Tốt quá, đến ngã tư phía trước dừng lại là được, cảm ơn bác tài!',
+              options: [
+                { zh: '太好了，到了前面路口停一下就行，谢谢师傅！', py: 'Tài hǎo le, dào le qiánmiàn lùkǒu tíng yíxià jiù xíng, xièxie shīfu!', correct: true },
+                { zh: '我们坐飞机去吃面条吧。', py: 'Wǒmen zuò fēijī qù chī miàntiáo ba.', correct: false, reason: 'Câu này nghĩa không phù hợp với tình huống sắp xuống xe taxi.' },
+                { zh: '明天见，我是越南学生。', py: 'Míngtiān jiàn, wǒ shì Yuènán xuéshēng.', correct: false, reason: 'Bạn nên xác nhận điểm dừng phía trước và cảm ơn bác tài.' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'newfriend',
+          title: 'Kết Bạn Mới',
+          zhTitle: '认识新朋友',
+          level: 'HSK 1–2',
+          context: 'Bạn gặp một người bạn mới trong buổi giao lưu ngôn ngữ tại quán trà.',
+          vocab: [
+            { zh: '认识', py: 'rènshi', vi: 'làm quen / quen biết' },
+            { zh: '越南', py: 'Yuènán', vi: 'Việt Nam' },
+            { zh: '中文', py: 'Zhōngwén', vi: 'tiếng Trung' },
+            { zh: '微信', py: 'Wēixìn', vi: 'WeChat' },
+            { zh: '联系', py: 'liánxì', vi: 'liên lạc' }
+          ],
+          turns: [
+            {
+              speaker: 'npc', name: 'Tiểu Minh',
+              zh: '你好！我叫小明，很高兴认识你。',
+              py: 'Nǐ hǎo! Wǒ jiào Xiǎomíng, hěn gāoxìng rènshi nǐ.',
+              vi: 'Xin chào! Mình tên là Tiểu Minh, rất vui được làm quen với bạn.'
+            },
+            {
+              speaker: 'user', name: 'Bạn',
+              zh: '你好！我来自越南，也很高兴认识你。',
+              py: 'Nǐ hǎo! Wǒ láizì Yuènán, yě hěn gāoxìng rènshi nǐ.',
+              vi: 'Xin chào! Mình đến từ Việt Nam, cũng rất vui được làm quen với bạn.',
+              options: [
+                { zh: '你好！我来自越南，也很高兴认识你。', py: 'Nǐ hǎo! Wǒ láizì Yuènán, yě hěn gāoxìng rènshi nǐ.', correct: true },
+                { zh: '一共十六块钱，请扫码。', py: 'Yígòng shíliù kuài qián, qǐng sǎomǎ.', correct: false, reason: 'Đây là câu thu ngân tính tiền, không phải câu chào làm quen.' },
+                { zh: '医院在前面，不堵车。', py: 'Yīyuàn zài qiánmiàn, bù dǔchē.', correct: false, reason: 'Câu này đang chỉ đường, không khớp lời chào làm quen.' }
+              ]
+            },
+            {
+              speaker: 'npc', name: 'Tiểu Minh',
+              zh: '你的中文说得真好！你平时喜欢做什么？',
+              py: 'Nǐ de Zhōngwén shuō de zhēn hǎo! Nǐ píngshí xǐhuan zuò shénme?',
+              vi: 'Tiếng Trung của bạn nói hay thật đấy! Bình thường bạn thích làm gì?'
+            },
+            {
+              speaker: 'user', name: 'Bạn',
+              zh: '谢谢夸奖！我喜欢旅游、看电影和喝茶。',
+              py: 'Xièxie kuājiǎng! Wǒ xǐhuan lǚyóu, kàn diànyǐng hé hē chá.',
+              vi: 'Cảm ơn bạn đã khen! Mình thích du lịch, xem phim và uống trà.',
+              options: [
+                { zh: '谢谢夸奖！我喜欢旅游、看电影和喝茶。', py: 'Xièxie kuājiǎng! Wǒ xǐhuan lǚyóu, kàn diànyǐng hé hē chá.', correct: true },
+                { zh: '对不起，我要去冰少糖。', py: 'Duìbuqǐ, wǒ yào qùbīng shǎotáng.', correct: false, reason: 'Tiểu Minh đang khen và hỏi sở thích, không phải gọi đồ uống.' },
+                { zh: '明天是星期一，我坐飞机。', py: 'Míngtiān shì xīngqīyī, wǒ zuò fēijī.', correct: false, reason: 'Câu này nói về lịch trình ngày mai, chưa trả lời sở thích.' }
+              ]
+            },
+            {
+              speaker: 'npc', name: 'Tiểu Minh',
+              zh: '太巧了，我也喜欢旅游！我们可以加个微信吗？',
+              py: 'Tài qiǎo le, wǒ yě xǐhuan lǚyóu! Wǒmen kěyǐ jiā ge Wēixìn ma?',
+              vi: 'Trùng hợp quá, mình cũng thích du lịch! Chúng ta kết bạn WeChat nhé?'
+            },
+            {
+              speaker: 'user', name: 'Bạn',
+              zh: '当然可以，以后常联系！再见！',
+              py: 'Dāngrán kěyǐ, yǐhòu cháng liánxì! Zàijiàn!',
+              vi: 'Tất nhiên là được, sau này thường xuyên liên lạc nhé! Tạm biệt!',
+              options: [
+                { zh: '当然可以，以后常联系！再见！', py: 'Dāngrán kěyǐ, yǐhòu cháng liánxì! Zàijiàn!', correct: true },
+                { zh: '请问这碗面条多少钱？', py: 'Qǐngwèn zhè wǎn miàntiáo duōshao qián?', correct: false, reason: 'Tiểu Minh đang hỏi kết bạn WeChat, nên đồng ý (当然可以) và hẹn giữ liên lạc.' },
+                { zh: '我不明白今天的作业。', py: 'Wǒ bù míngbai jīntiān de zuòyè.', correct: false, reason: 'Câu này nói về bài tập về nhà, không khớp mạch hội thoại.' }
+              ]
+            }
+          ]
+        }
+      ];
+
+      /* ========================================================================
+         3. LOCAL STORAGE & SCHEMA VALIDATION ("hantu_vibe_v2")
+         ======================================================================== */
+      const STORAGE_KEY = 'hantu_vibe_v2';
+      let storageAvailable = true;
+
+      function getLocalDateStr(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function createDefaultQuests() {
+        return {
+          q_flashcard: { progress: 0, target: 3, claimed: false },
+          q_calligraphy: { progress: 0, target: 1, claimed: false },
+          q_arena: { progress: 0, target: 1, claimed: false }
+        };
+      }
+
+      function createDefaultState() {
+        return {
+          xp: 0,
+          gems: 10,
+          streak: 1,
+          lastActiveDate: getLocalDateStr(),
+          masteredIds: [],
+          practicedCharsToday: [],
+          quests: createDefaultQuests(),
+          stats: {
+            quizWins: 0,
+            matchWins: 0,
+            toneWins: 0,
+            bossWins: 0,
+            roleplayWins: 0,
+            totalCorrect: 0,
+            totalAttempts: 0
+          },
+          ftueDismissed: false
+        };
+      }
+
+      function validateAndMigrateState(raw) {
+        const def = createDefaultState();
+        if (!raw || typeof raw !== 'object') return def;
+
+        const validIds = new Set(VOCAB_DATA.map(v => v.id));
+        const today = getLocalDateStr();
+        const state = {
+          xp: Number.isFinite(Number(raw.xp)) && Number(raw.xp) >= 0 ? Math.floor(Number(raw.xp)) : 0,
+          gems: Number.isFinite(Number(raw.gems)) && Number(raw.gems) >= 0 ? Math.floor(Number(raw.gems)) : 0,
+          streak: Number.isFinite(Number(raw.streak)) && Number(raw.streak) >= 1 ? Math.floor(Number(raw.streak)) : 1,
+          lastActiveDate: typeof raw.lastActiveDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.lastActiveDate)
+            ? raw.lastActiveDate : today,
+          masteredIds: Array.isArray(raw.masteredIds)
+            ? [...new Set(raw.masteredIds.filter(id => validIds.has(id)))] : [],
+          practicedCharsToday: Array.isArray(raw.practicedCharsToday)
+            ? [...new Set(raw.practicedCharsToday.filter(id => validIds.has(id)))] : [],
+          quests: createDefaultQuests(),
+          stats: {
+            quizWins: Math.max(0, Math.floor(Number(raw.stats?.quizWins) || 0)),
+            matchWins: Math.max(0, Math.floor(Number(raw.stats?.matchWins) || 0)),
+            toneWins: Math.max(0, Math.floor(Number(raw.stats?.toneWins) || 0)),
+            bossWins: Math.max(0, Math.floor(Number(raw.stats?.bossWins) || 0)),
+            roleplayWins: Math.max(0, Math.floor(Number(raw.stats?.roleplayWins) || 0)),
+            totalCorrect: Math.max(0, Math.floor(Number(raw.stats?.totalCorrect) || 0)),
+            totalAttempts: Math.max(0, Math.floor(Number(raw.stats?.totalAttempts) || 0))
+          },
+          ftueDismissed: Boolean(raw.ftueDismissed)
+        };
+
+        // Restore quest progress if same local day; otherwise reset daily counters & update streak
+        if (state.lastActiveDate === today) {
+          if (raw.quests && typeof raw.quests === 'object') {
+            for (const key of Object.keys(state.quests)) {
+              if (raw.quests[key] && typeof raw.quests[key] === 'object') {
+                state.quests[key].progress = Math.max(0, Math.floor(Number(raw.quests[key].progress) || 0));
+                state.quests[key].claimed = Boolean(raw.quests[key].claimed);
+              }
+            }
+          }
+        } else {
+          // Check consecutive day difference for streak
+          const prevDate = new Date(state.lastActiveDate + 'T00:00:00');
+          const currDate = new Date(today + 'T00:00:00');
+          const diffDays = Math.round((currDate - prevDate) / 86400000);
+          if (diffDays === 1) {
+            state.streak += 1;
+          } else if (diffDays > 1) {
+            state.streak = 1;
+          }
+          state.lastActiveDate = today;
+          state.practicedCharsToday = [];
+          state.quests = createDefaultQuests();
+        }
+
+        return state;
+      }
+
+      function loadState() {
+        try {
+          const rawStr = window.localStorage.getItem(STORAGE_KEY);
+          if (!rawStr) {
+            const initial = createDefaultState();
+            saveState(initial);
+            return initial;
+          }
+          const parsed = JSON.parse(rawStr);
+          const migrated = validateAndMigrateState(parsed);
+          saveState(migrated);
+          return migrated;
+        } catch (err) {
+          storageAvailable = false;
+          const banner = document.getElementById('storageBanner');
+          if (banner) banner.style.display = 'block';
+          return createDefaultState();
+        }
+      }
+
+      function saveState(st) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+        } catch (err) {
+          storageAvailable = false;
+          const banner = document.getElementById('storageBanner');
+          if (banner) banner.style.display = 'block';
+        }
+      }
+
+      let appState = loadState();
+
+      function getLevelInfo(xp) {
+        const level = Math.floor(xp / 100) + 1;
+        const currentInLevel = xp % 100;
+        return { level, currentInLevel, target: 100, percent: Math.min(100, currentInLevel) };
+      }
+
+      function awardRewards(xpGain = 0, gemGain = 0) {
+        if (xpGain > 0) appState.xp += xpGain;
+        if (gemGain > 0) appState.gems += gemGain;
+        saveState(appState);
+        renderHud();
+        renderGarden();
+      }
+
+      function incrementQuest(questKey, amount = 1) {
+        const q = appState.quests[questKey];
+        if (!q || q.claimed) return;
+        q.progress = Math.min(q.target, q.progress + amount);
+        saveState(appState);
+        renderGarden();
+      }
+
+      /* ========================================================================
+         4. CENTRALIZED SESSION CLEANUP & TIMER REGISTRY
+         ======================================================================== */
+      const activeTimeouts = new Set();
+      const activeIntervals = new Set();
+      const activeKeyHandlers = new Set();
+
+      function safeTimeout(fn, delay) {
+        const id = window.setTimeout(() => {
+          activeTimeouts.delete(id);
+          fn();
+        }, delay);
+        activeTimeouts.add(id);
+        return id;
+      }
+
+      function safeInterval(fn, delay) {
+        const id = window.setInterval(fn, delay);
+        activeIntervals.add(id);
+        return id;
+      }
+
+      function registerSessionKeydown(handler) {
+        window.addEventListener('keydown', handler);
+        activeKeyHandlers.add(handler);
+      }
+
+      function cleanupActiveSession() {
+        for (const id of activeTimeouts) window.clearTimeout(id);
+        activeTimeouts.clear();
+        for (const id of activeIntervals) window.clearInterval(id);
+        activeIntervals.clear();
+        for (const handler of activeKeyHandlers) window.removeEventListener('keydown', handler);
+        activeKeyHandlers.clear();
+        AudioEngine.stopSpeech();
+        dialoguePlaying = false;
+      }
+
+      /* ========================================================================
+         5. AUDIO ENGINE (WEB AUDIO GUZHENG PENTATONIC + SPEECH SYNTHESIS zh-CN)
+         ======================================================================== */
+      const AudioEngine = (() => {
+        let ctx = null;
+        let selectedVoice = null;
+        let ambientOn = false;
+        let ambientTimer = null;
+
+        function ensureContext() {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
+
+        function unlockAudio() {
+          ensureContext();
+        }
+
+        // Guzheng-inspired plucked pentatonic note
+        function pluck(freq, duration = 0.45, volume = 0.14, delay = 0) {
+          const c = ensureContext();
+          if (!c) return;
+          const now = c.currentTime + delay;
+          const osc = c.createOscillator();
+          const osc2 = c.createOscillator();
+          const gain = c.createGain();
+          const filter = c.createBiquadFilter();
+
+          osc.type = 'triangle';
+          osc2.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 2, now);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(2400, now);
+          filter.frequency.exponentialRampToValueAtTime(480, now + duration);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(filter);
+          osc2.connect(filter);
+          filter.connect(gain);
+          gain.connect(c.destination);
+
+          osc.start(now);
+          osc2.start(now);
+          osc.stop(now + duration + 0.02);
+          osc2.stop(now + duration + 0.02);
+        }
+
+        function playEffect(type) {
+          switch (type) {
+            case 'flip':
+              pluck(392.0, 0.18, 0.08);
+              break;
+            case 'correct':
+              pluck(523.25, 0.28, 0.12, 0);
+              pluck(659.25, 0.36, 0.12, 0.09);
+              break;
+            case 'wrong':
+              pluck(220.0, 0.25, 0.11, 0);
+              pluck(196.0, 0.32, 0.10, 0.1);
+              break;
+            case 'combo':
+              [523.25, 587.33, 659.25, 783.99].forEach((f, i) => pluck(f, 0.32, 0.11, i * 0.07));
+              break;
+            case 'victory':
+              [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => pluck(f, 0.55, 0.13, i * 0.11));
+              break;
+            case 'hitBoss':
+              pluck(440.0, 0.18, 0.15, 0);
+              pluck(659.25, 0.28, 0.14, 0.05);
+              break;
+            case 'bossAttack':
+              pluck(146.83, 0.36, 0.16, 0);
+              pluck(130.81, 0.4, 0.14, 0.08);
+              break;
+            case 'defeat':
+              [392.0, 329.63, 293.66, 220.0].forEach((f, i) => pluck(f, 0.48, 0.11, i * 0.14));
+              break;
+          }
+        }
+
+        // Pitch-contour synthesizer for Mandarin tones (55, 35, 214, 51)
+        function playToneContour(tone) {
+          const c = ensureContext();
+          if (!c) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sine';
+
+          const dur = tone === 3 ? 0.56 : 0.42;
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.14, now + 0.04);
+          gain.gain.setValueAtTime(0.13, now + dur - 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+          if (tone === 1) {
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.linearRampToValueAtTime(340, now + dur);
+          } else if (tone === 2) {
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(350, now + dur);
+          } else if (tone === 3) {
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(160, now + dur * 0.48);
+            osc.frequency.exponentialRampToValueAtTime(285, now + dur);
+          } else if (tone === 4) {
+            osc.frequency.setValueAtTime(370, now);
+            osc.frequency.exponentialRampToValueAtTime(175, now + dur);
+          } else {
+            osc.frequency.setValueAtTime(250, now);
+          }
+
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.03);
+        }
+
+        // Optional Ambient Zen Pentatonic Loop (C major pentatonic)
+        const ZEN_NOTES = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33];
+        function scheduleAmbientNote() {
+          if (!ambientOn) return;
+          const freq = ZEN_NOTES[Math.floor(Math.random() * ZEN_NOTES.length)];
+          pluck(freq, 1.8, 0.038, 0);
+          ambientTimer = window.setTimeout(scheduleAmbientNote, 1600 + Math.random() * 1600);
+        }
+
+        function toggleAmbient() {
+          ambientOn = !ambientOn;
+          if (ambientOn) {
+            ensureContext();
+            scheduleAmbientNote();
+          } else if (ambientTimer) {
+            window.clearTimeout(ambientTimer);
+            ambientTimer = null;
+          }
+          return ambientOn;
+        }
+
+        // Speech Synthesis with zh-CN voice prioritization
+        function detectVoice() {
+          const badge = document.getElementById('hudVoice');
+          if (!('speechSynthesis' in window)) {
+            selectedVoice = null;
+            if (badge) {
+              badge.textContent = '🎹 Mô phỏng âm thanh';
+              badge.classList.remove('ready');
+            }
+            return;
+          }
+          const voices = window.speechSynthesis.getVoices() || [];
+          const zhVoices = voices.filter(v => /zh[-_]?CN|cmn/i.test(v.lang) || /Chinese|普通话|Xiaoxiao|Yunxi|Tingting/i.test(v.name));
+          const priorityPatterns = [/Xiaoxiao/i, /Yunxi/i, /Google.*普通话/i, /Tingting/i, /zh[-_]?CN/i];
+          selectedVoice = null;
+          for (const pat of priorityPatterns) {
+            const match = zhVoices.find(v => pat.test(v.name) || pat.test(v.lang));
+            if (match) { selectedVoice = match; break; }
+          }
+          if (!selectedVoice && zhVoices.length > 0) selectedVoice = zhVoices[0];
+
+          if (badge) {
+            if (selectedVoice) {
+              const shortName = selectedVoice.name.replace(/Microsoft |Google |Online \(Natural\) - /g, '').slice(0, 18);
+              badge.textContent = `🔊 zh-CN: ${shortName}`;
+              badge.classList.add('ready');
+            } else {
+              badge.textContent = '🎹 Mô phỏng cao độ';
+              badge.classList.remove('ready');
+            }
+          }
+        }
+
+        if ('speechSynthesis' in window) {
+          detectVoice();
+          window.speechSynthesis.onvoiceschanged = detectVoice;
+        } else {
+          detectVoice();
+        }
+
+        function stopSpeech() {
+          if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (_) {}
+          }
+        }
+
+        function speak(text, rate = 1.0, onEnd = null, fallbackTone = null) {
+          unlockAudio();
+          stopSpeech();
+
+          if ('speechSynthesis' in window && selectedVoice) {
+            try {
+              const utter = new SpeechSynthesisUtterance(text);
+              utter.voice = selectedVoice;
+              utter.lang = selectedVoice.lang || 'zh-CN';
+              utter.rate = rate;
+              if (onEnd) {
+                utter.onend = () => onEnd();
+                utter.onerror = () => onEnd();
+              }
+              window.speechSynthesis.speak(utter);
+              return;
+            } catch (_) {
+              // Fall through to Web Audio fallback
+            }
+          }
+
+          // Web Audio API fallback when no zh-CN voice is installed
+          if (fallbackTone) {
+            playToneContour(fallbackTone);
+          } else {
+            pluck(392.0, 0.25, 0.09);
+            pluck(523.25, 0.3, 0.08, 0.12);
+          }
+          if (onEnd) safeTimeout(onEnd, 650);
+        }
+
+        return {
+          unlockAudio,
+          playEffect,
+          playToneContour,
+          toggleAmbient,
+          speak,
+          stopSpeech,
+          hasZhVoice: () => Boolean(selectedVoice)
+        };
+      })();
+
+      window.addEventListener('pointerdown', AudioEngine.unlockAudio, { once: true });
+      window.addEventListener('keydown', AudioEngine.unlockAudio, { once: true });
+
+      /* ========================================================================
+         6. SHARED HELPERS (TONE COLORING, SHUFFLE, TOAST)
+         ======================================================================== */
+      function detectToneFromSyllable(syl) {
+        if (/[āēīōūǖ]/.test(syl)) return 1;
+        if (/[áéíóúǘ]/.test(syl)) return 2;
+        if (/[ǎěǐǒǔǚ]/.test(syl)) return 3;
+        if (/[àèìòùǜ]/.test(syl)) return 4;
+        return 0;
+      }
+
+      function renderColoredPinyin(item) {
+        const list = item.syllables || item.pinyin.split(/\s+/);
+        return list.map(syl => {
+          const t = detectToneFromSyllable(syl);
+          return `<span class="tone-${t}">${syl}</span>`;
+        }).join(' ');
+      }
+
+      function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function showToast(msg) {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        container.appendChild(el);
+        window.setTimeout(() => el.remove(), 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ========================================================================
+         7. HUD & TAB NAVIGATION
+         ======================================================================== */
+      function renderHud() {
+        const lvl = getLevelInfo(appState.xp);
+        document.getElementById('hudXp').textContent = `Lv.${lvl.level} • ${appState.xp} XP`;
+        document.getElementById('hudStreak').textContent = `🔥 ${appState.streak} ngày`;
+        document.getElementById('hudGems').textContent = `💎 ${appState.gems}`;
+      }
+
+      let currentTab = 'garden';
+      function switchTab(tabId) {
+        if (currentTab === tabId) return;
+        cleanupActiveSession();
+        currentTab = tabId;
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const isActive = btn.dataset.tab === tabId;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', String(isActive));
+        });
+
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('active', panel.id === `panel-${tabId}`);
+        });
+
+        if (tabId === 'garden') renderGarden();
+        if (tabId === 'flashcards') renderFlashcard();
+        if (tabId === 'calligraphy') {
+          resizeCalligraphyCanvas();
+          renderCalligraphyUI();
+        }
+        if (tabId === 'arena') showArenaHub();
+        if (tabId === 'dialogue') renderDialogueModule();
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('ambientToggleBtn').addEventListener('click', function () {
+        const isOn = AudioEngine.toggleAmbient();
+        this.setAttribute('aria-pressed', String(isOn));
+        showToast(isOn ? '🎵 Đã bật nhạc nền Thiền ngũ cung' : '🔇 Đã tắt nhạc nền');
+      });
+
+      document.getElementById('helpFtueBtn').addEventListener('click', () => {
+        appState.ftueDismissed = false;
+        saveState(appState);
+        switchTab('garden');
+        renderGarden();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('dismissFtueBtn').addEventListener('click', () => {
+        appState.ftueDismissed = true;
+        saveState(appState);
+        renderGarden();
+      });
+
+      /* ========================================================================
+         8. TAB 1: VƯỜN HÁN TỰ (HOME)
+         ======================================================================== */
+      const QUEST_DEFINITIONS = [
+        { key: 'q_flashcard', title: 'Lật & ôn tập 3 thẻ 3D', xp: 25, gems: 5 },
+        { key: 'q_calligraphy', title: 'Hoàn thành 1 chữ Thư Pháp', xp: 20, gems: 5 },
+        { key: 'q_arena', title: 'Hoàn thành 1 lượt Đấu Trường hoặc Nhập Vai', xp: 40, gems: 10 }
+      ];
+
+      function getPlumTreeSVG(xp) {
+        if (xp < 100) {
+          return {
+            stage: 'Giai đoạn 1 • Hạt mầm',
+            svg: `<svg viewBox="0 0 240 180" width="100%" height="100%" role="img" aria-label="Hạt mầm Hán tự">
+              <ellipse cx="120" cy="154" rx="76" ry="12" fill="#E5DEC9"/>
+              <path d="M120 152 Q120 124 120 112" stroke="#6B4F3B" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <path d="M120 126 Q102 114 96 102 Q112 104 120 122" fill="#1D7A5F"/>
+              <path d="M120 120 Q138 106 146 96 Q130 98 120 116" fill="#2CA17E"/>
+            </svg>`
+          };
+        }
+        if (xp < 300) {
+          return {
+            stage: 'Giai đoạn 2 • Chồi non vươn nhánh',
+            svg: `<svg viewBox="0 0 240 180" width="100%" height="100%" role="img" aria-label="Chồi non vươn nhánh">
+              <ellipse cx="120" cy="156" rx="82" ry="12" fill="#E5DEC9"/>
+              <path d="M120 154 Q116 118 124 84" stroke="#6B4F3B" stroke-width="7" stroke-linecap="round" fill="none"/>
+              <path d="M120 118 Q94 102 82 88" stroke="#6B4F3B" stroke-width="4" stroke-linecap="round" fill="none"/>
+              <path d="M122 104 Q148 88 160 74" stroke="#6B4F3B" stroke-width="4" stroke-linecap="round" fill="none"/>
+              <circle cx="82" cy="88" r="8" fill="#1D7A5F"/>
+              <circle cx="160" cy="74" r="8" fill="#2CA17E"/>
+              <circle cx="124" cy="80" r="9" fill="#1D7A5F"/>
+              <circle cx="152" cy="84" r="5" fill="#C83E37" opacity="0.8"/>
+            </svg>`
+          };
+        }
+        if (xp < 600) {
+          return {
+            stage: 'Giai đoạn 3 • Nụ hoa chớm nở',
+            svg: `<svg viewBox="0 0 240 180" width="100%" height="100%" role="img" aria-label="Cây mai chớm nụ">
+              <ellipse cx="120" cy="158" rx="86" ry="12" fill="#E5DEC9"/>
+              <path d="M120 156 Q112 114 128 66" stroke="#5B3F2E" stroke-width="9" stroke-linecap="round" fill="none"/>
+              <path d="M118 118 Q84 96 66 74" stroke="#5B3F2E" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <path d="M122 98 Q158 82 178 60" stroke="#5B3F2E" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <path d="M124 80 Q100 62 94 44" stroke="#5B3F2E" stroke-width="4" stroke-linecap="round" fill="none"/>
+              <circle cx="66" cy="74" r="10" fill="#E87A74"/>
+              <circle cx="94" cy="44" r="9" fill="#C83E37"/>
+              <circle cx="128" cy="60" r="11" fill="#E87A74"/>
+              <circle cx="178" cy="60" r="10" fill="#C83E37"/>
+              <circle cx="150" cy="74" r="7" fill="#1D7A5F"/>
+              <circle cx="88" cy="92" r="7" fill="#1D7A5F"/>
+            </svg>`
+          };
+        }
+        return {
+          stage: 'Giai đoạn 4 • Hoa Mai nở rộ',
+          svg: `<svg viewBox="0 0 240 180" width="100%" height="100%" role="img" aria-label="Cây hoa mai nở rộ">
+            <ellipse cx="120" cy="158" rx="90" ry="12" fill="#E5DEC9"/>
+            <path d="M118 156 Q108 112 128 54" stroke="#4F3526" stroke-width="10" stroke-linecap="round" fill="none"/>
+            <path d="M116 120 Q78 96 54 68" stroke="#4F3526" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+            <path d="M122 100 Q162 84 188 56" stroke="#4F3526" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+            <path d="M124 76 Q96 54 88 34" stroke="#4F3526" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+            <path d="M128 66 Q154 48 164 32" stroke="#4F3526" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <g fill="#C83E37">
+              <circle cx="54" cy="68" r="11"/><circle cx="88" cy="34" r="11"/>
+              <circle cx="128" cy="48" r="12"/><circle cx="164" cy="32" r="10"/>
+              <circle cx="188" cy="56" r="11"/>
+            </g>
+            <g fill="#F4A59F">
+              <circle cx="74" cy="80" r="8"/><circle cx="108" cy="62" r="9"/>
+              <circle cx="150" cy="66" r="9"/><circle cx="172" cy="74" r="8"/>
+            </g>
+            <g fill="#FDE68A">
+              <circle cx="54" cy="68" r="3"/><circle cx="88" cy="34" r="3"/>
+              <circle cx="128" cy="48" r="3.5"/><circle cx="164" cy="32" r="3"/>
+              <circle cx="188" cy="56" r="3"/>
+            </g>
+          </svg>`
+        };
+      }
+
+      function renderGarden() {
+        document.getElementById('ftueCard').style.display = appState.ftueDismissed ? 'none' : 'block';
+
+        const tree = getPlumTreeSVG(appState.xp);
+        document.getElementById('treeStageBadge').textContent = tree.stage;
+        document.getElementById('plumTreeContainer').innerHTML = tree.svg;
+        document.getElementById('masteredCountBadge').textContent = `${appState.masteredIds.length} / ${VOCAB_DATA.length} từ đã thuộc`;
+
+        const lvl = getLevelInfo(appState.xp);
+        document.getElementById('gardenLevelText').textContent = `Cấp độ ${lvl.level}`;
+        document.getElementById('gardenXpNext').textContent = `${lvl.currentInLevel} / ${lvl.target} XP`;
+        document.getElementById('gardenXpBar').style.width = `${lvl.percent}%`;
+
+        const totalWins = appState.stats.quizWins + appState.stats.matchWins + appState.stats.toneWins + appState.stats.bossWins + appState.stats.roleplayWins;
+        document.getElementById('statTotalWins').textContent = totalWins;
+        document.getElementById('statBossWins').textContent = appState.stats.bossWins;
+        document.getElementById('statPracticedToday').textContent = appState.practicedCharsToday.length;
+
+        const exBtn = document.getElementById('exchangeGemsBtn');
+        exBtn.disabled = appState.gems < 10;
+
+        document.getElementById('questDateBadge').textContent = appState.lastActiveDate;
+
+        const qList = document.getElementById('dailyQuestsList');
+        qList.innerHTML = QUEST_DEFINITIONS.map(def => {
+          const q = appState.quests[def.key];
+          const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
+          const canClaim = q.progress >= q.target && !q.claimed;
+          return `
+            <div class="quest-item">
+              <div class="quest-info">
+                <div class="quest-title">${def.title}</div>
+                <div class="quest-meta tabular">Tiến độ: ${q.progress} / ${q.target} • Thưởng: +${def.xp} XP, +${def.gems} 💎</div>
+                <div class="progress-track" style="height:7px;">
+                  <div class="progress-fill" style="width:${pct}%;"></div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-sm ${q.claimed ? 'btn-soft' : (canClaim ? 'btn-jade' : 'btn-soft')}"
+                data-claim-quest="${def.key}" ${canClaim ? '' : 'disabled'}>
+                ${q.claimed ? '✓ Đã nhận' : (canClaim ? 'Nhận thưởng' : 'Đang làm')}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        qList.querySelectorAll('[data-claim-quest]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.claimQuest;
+            const q = appState.quests[key];
+            const def = QUEST_DEFINITIONS.find(d => d.key === key);
+            if (!q || !def || q.claimed || q.progress < q.target) return;
+            q.claimed = true;
+            AudioEngine.playEffect('combo');
+            awardRewards(def.xp, def.gems);
+            showToast(`🎉 Nhận thưởng nhiệm vụ: +${def.xp} XP và +${def.gems} 💎`);
+          });
+        });
+      }
+
+      document.getElementById('exchangeGemsBtn').addEventListener('click', () => {
+        if (appState.gems < 10) return;
+        appState.gems -= 10;
+        appState.xp += 50;
+        saveState(appState);
+        AudioEngine.playEffect('combo');
+        renderHud();
+        renderGarden();
+        showToast('💎 Đã đổi 10 Ngọc Bích lấy +50 XP!');
+      });
+
+      /* ========================================================================
+         9. TAB 2: THẺ 3D (FLASHCARDS)
+         ======================================================================== */
+      let fcCategory = 'Tất cả';
+      let fcOnlyUnmastered = false;
+      let fcIndex = 0;
+      let fcFlipped = false;
+      const fcFlippedIdsThisSession = new Set();
+
+      const CATEGORIES = ['Tất cả', ...new Set(VOCAB_DATA.map(v => v.category))];
+
+      function getFilteredFlashcards() {
+        return VOCAB_DATA.filter(v => {
+          const matchCat = fcCategory === 'Tất cả' || v.category === fcCategory;
+          const matchUnmastered = !fcOnlyUnmastered || !appState.masteredIds.includes(v.id);
+          return matchCat && matchUnmastered;
+        });
+      }
+
+      function renderFlashcardFilters() {
+        const wrap = document.getElementById('fcCategoryFilters');
+        wrap.innerHTML = CATEGORIES.map(cat => `
+          <button type="button" class="filter-pill ${cat === fcCategory ? 'active' : ''}" data-fc-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>
+        `).join('');
+
+        wrap.querySelectorAll('[data-fc-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            fcCategory = btn.dataset.fcCat;
+            fcIndex = 0;
+            fcFlipped = false;
+            renderFlashcardFilters();
+            renderFlashcard();
+          });
+        });
+
+        const unBtn = document.getElementById('fcUnmasteredToggle');
+        unBtn.classList.toggle('active', fcOnlyUnmastered);
+      }
+
+      function renderFlashcard() {
+        const list = getFilteredFlashcards();
+        const empty = document.getElementById('fcEmptyState');
+        const stage = document.getElementById('fcStageWrap');
+
+        if (list.length === 0) {
+          empty.style.display = 'block';
+          stage.style.display = 'none';
+          document.getElementById('fcCounter').textContent = '0 / 0';
+          return;
+        }
+
+        empty.style.display = 'none';
+        stage.style.display = 'block';
+        if (fcIndex >= list.length) fcIndex = 0;
+        if (fcIndex < 0) fcIndex = list.length - 1;
+
+        const item = list[fcIndex];
+        document.getElementById('fcCounter').textContent = `${fcIndex + 1} / ${list.length}`;
+
+        const inner = document.getElementById('flashcardInner');
+        inner.classList.toggle('flipped', fcFlipped);
+
+        document.getElementById('fcCatBadge').textContent = item.category;
+        document.getElementById('fcStrokeBadge').textContent = `${item.strokes} nét`;
+        document.getElementById('fcHanzi').textContent = item.hanzi;
+        document.getElementById('fcPinyin').innerHTML = renderColoredPinyin(item);
+
+        document.getElementById('fcBackHanzi').textContent = item.hanzi;
+        document.getElementById('fcHanViet').textContent = `Hán-Việt: ${item.hanViet}`;
+        document.getElementById('fcMeaning').textContent = item.meaning;
+        document.getElementById('fcBackPinyin').innerHTML = renderColoredPinyin(item);
+        document.getElementById('fcRadical').textContent = item.radical;
+        document.getElementById('fcMetaInfo').textContent = `${item.strokes} nét • ${item.category}`;
+        document.getElementById('fcExZh').textContent = item.exampleZh;
+        document.getElementById('fcExPinyin').textContent = item.examplePinyin;
+        document.getElementById('fcExVi').textContent = item.exampleVi;
+
+        const isMastered = appState.masteredIds.includes(item.id);
+        const masterBtn = document.getElementById('fcMasterBtn');
+        masterBtn.textContent = isMastered ? '★ Đã thuộc (Bỏ đánh dấu)' : '☆ Đánh dấu đã thuộc';
+        masterBtn.className = `btn ${isMastered ? 'btn-jade' : ''}`;
+      }
+
+      function toggleFlipCard() {
+        const list = getFilteredFlashcards();
+        if (!list.length) return;
+        const item = list[fcIndex];
+        fcFlipped = !fcFlipped;
+        AudioEngine.playEffect('flip');
+        document.getElementById('flashcardInner').classList.toggle('flipped', fcFlipped);
+        if (fcFlipped && !fcFlippedIdsThisSession.has(item.id)) {
+          fcFlippedIdsThisSession.add(item.id);
+          incrementQuest('q_flashcard', 1);
+        }
+      }
+
+      document.getElementById('flashcardInner').addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        toggleFlipCard();
+      });
+      document.getElementById('flashcardInner').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleFlipCard();
+        }
+      });
+      document.getElementById('fcFlipFrontBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleFlipCard();
+      });
+      document.getElementById('fcSpeakNormal').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const item = getFilteredFlashcards()[fcIndex];
+        if (item) AudioEngine.speak(item.hanzi, 1.0, null, item.focusTone);
+      });
+      document.getElementById('fcSpeakSlow').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const item = getFilteredFlashcards()[fcIndex];
+        if (item) AudioEngine.speak(item.hanzi, 0.65, null, item.focusTone);
+      });
+      document.getElementById('fcSpeakExample').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const item = getFilteredFlashcards()[fcIndex];
+        if (item) AudioEngine.speak(item.exampleZh, 0.92);
+      });
+      document.getElementById('fcPrevBtn').addEventListener('click', () => {
+        fcIndex--;
+        fcFlipped = false;
+        renderFlashcard();
+      });
+      document.getElementById('fcNextBtn').addEventListener('click', () => {
+        fcIndex++;
+        fcFlipped = false;
+        renderFlashcard();
+      });
+      document.getElementById('fcMasterBtn').addEventListener('click', () => {
+        const list = getFilteredFlashcards();
+        const item = list[fcIndex];
+        if (!item) return;
+        const idx = appState.masteredIds.indexOf(item.id);
+        if (idx >= 0) {
+          appState.masteredIds.splice(idx, 1);
+          showToast(`Đã bỏ đánh dấu thuộc: ${item.hanzi}`);
+        } else {
+          appState.masteredIds.push(item.id);
+          AudioEngine.playEffect('correct');
+          showToast(`★ Đã đánh dấu thuộc: ${item.hanzi}`);
+        }
+        saveState(appState);
+        renderFlashcard();
+        renderGarden();
+      });
+      document.getElementById('fcUnmasteredToggle').addEventListener('click', () => {
+        fcOnlyUnmastered = !fcOnlyUnmastered;
+        fcIndex = 0;
+        fcFlipped = false;
+        renderFlashcardFilters();
+        renderFlashcard();
+      });
+
+      /* ========================================================================
+         10. TAB 3: THƯ PHÁP (TIANZIGE CALLIGRAPHY CANVAS)
+         ======================================================================== */
+      const calCanvas = document.getElementById('calligraphyCanvas');
+      const calCtx = calCanvas.getContext('2d');
+      let calItemIndex = 0;
+      let calShowGuide = true;
+      let calStrokes = [];
+      let calCurrentStroke = null;
+      let calDrawing = false;
+
+      function getCalItem() {
+        return VOCAB_DATA[calItemIndex];
+      }
+
+      function resizeCalligraphyCanvas() {
+        const rect = calCanvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        calCanvas.width = Math.round(rect.width * dpr);
+        calCanvas.height = Math.round(rect.height * dpr);
+        calCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        redrawCalligraphy();
+      }
+
+      function redrawCalligraphy() {
+        const w = calCanvas.clientWidth;
+        const h = calCanvas.clientHeight;
+        if (!w || !h) return;
+
+        calCtx.clearRect(0, 0, w, h);
+
+        // Tianzige grid (田字格)
+        calCtx.save();
+        calCtx.strokeStyle = 'rgba(200, 62, 55, 0.25)';
+        calCtx.lineWidth = 1;
+        calCtx.setLineDash([6, 5]);
+        calCtx.beginPath();
+        calCtx.moveTo(w / 2, 0); calCtx.lineTo(w / 2, h);
+        calCtx.moveTo(0, h / 2); calCtx.lineTo(w, h / 2);
+        calCtx.stroke();
+
+        calCtx.strokeStyle = 'rgba(200, 62, 55, 0.14)';
+        calCtx.beginPath();
+        calCtx.moveTo(0, 0); calCtx.lineTo(w, h);
+        calCtx.moveTo(w, 0); calCtx.lineTo(0, h);
+        calCtx.stroke();
+        calCtx.restore();
+
+        // Faint character guide
+        const item = getCalItem();
+        if (calShowGuide && item) {
+          calCtx.save();
+          calCtx.fillStyle = 'rgba(31, 36, 33, 0.12)';
+          calCtx.textAlign = 'center';
+          calCtx.textBaseline = 'middle';
+          calCtx.font = `700 ${Math.round(w * 0.68)}px "Noto Serif SC", "Songti SC", "PingFang SC", "Microsoft YaHei", serif`;
+          calCtx.fillText(item.focusChar, w / 2, h / 2 + w * 0.03);
+          calCtx.restore();
+        }
+
+        // Render saved brush strokes (normalized coordinates 0..1)
+        const allStrokes = calCurrentStroke ? [...calStrokes, calCurrentStroke] : calStrokes;
+        calCtx.lineCap = 'round';
+        calCtx.lineJoin = 'round';
+        calCtx.strokeStyle = '#1F2421';
+
+        for (const stroke of allStrokes) {
+          if (stroke.length < 2) {
+            if (stroke.length === 1) {
+              const p = stroke[0];
+              calCtx.beginPath();
+              calCtx.arc(p.x * w, p.y * h, (p.w || 10) / 2, 0, Math.PI * 2);
+              calCtx.fillStyle = '#1F2421';
+              calCtx.fill();
+            }
+            continue;
+          }
+          for (let i = 1; i < stroke.length; i++) {
+            const p0 = stroke[i - 1];
+            const p1 = stroke[i];
+            calCtx.beginPath();
+            calCtx.lineWidth = p1.w;
+            calCtx.moveTo(p0.x * w, p0.y * h);
+            calCtx.lineTo(p1.x * w, p1.y * h);
+            calCtx.stroke();
+          }
+        }
+      }
+
+      function getNormalizedPoint(e) {
+        const rect = calCanvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - rect.left) / rect.width,
+          y: (e.clientY - rect.top) / rect.height,
+          t: performance.now()
+        };
+      }
+
+      calCanvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        calCanvas.setPointerCapture(e.pointerId);
+        calDrawing = true;
+        const pt = getNormalizedPoint(e);
+        pt.w = 13;
+        calCurrentStroke = [pt];
+        redrawCalligraphy();
+      });
+
+      calCanvas.addEventListener('pointermove', (e) => {
+        if (!calDrawing || !calCurrentStroke) return;
+        e.preventDefault();
+        const pt = getNormalizedPoint(e);
+        const prev = calCurrentStroke[calCurrentStroke.length - 1];
+        const dist = Math.hypot((pt.x - prev.x) * calCanvas.clientWidth, (pt.y - prev.y) * calCanvas.clientHeight);
+        if (dist < 1.5) return;
+        const dt = Math.max(1, pt.t - prev.t);
+        const velocity = dist / dt; // px per ms
+        const targetWidth = Math.max(4.5, Math.min(16, 15 - velocity * 5.2));
+        pt.w = prev.w * 0.65 + targetWidth * 0.35;
+        calCurrentStroke.push(pt);
+        redrawCalligraphy();
+      });
+
+      function endStroke() {
+        if (!calDrawing) return;
+        calDrawing = false;
+        if (calCurrentStroke && calCurrentStroke.length > 0) {
+          calStrokes.push(calCurrentStroke);
+        }
+        calCurrentStroke = null;
+        redrawCalligraphy();
+      }
+
+      calCanvas.addEventListener('pointerup', endStroke);
+      calCanvas.addEventListener('pointercancel', endStroke);
+
+      function renderCalligraphyUI() {
+        const item = getCalItem();
+        const practiced = appState.practicedCharsToday.includes(item.id);
+        document.getElementById('calActiveChar').textContent = item.focusChar;
+        document.getElementById('calActivePinyin').innerHTML = `<span class="tone-${item.focusTone}">${item.focusPinyin}</span> <span style="color:var(--ink-muted); font-weight:500;">(trong ${item.hanzi})</span>`;
+        document.getElementById('calActiveMeaning').textContent = `— ${item.meaning}`;
+        document.getElementById('calRadicalBody').textContent = `${item.radical} • Tổng số nét từ ghép: ${item.strokes} nét • Hán-Việt: ${item.hanViet}`;
+
+        const statusBadge = document.getElementById('calPracticeStatus');
+        statusBadge.textContent = practiced ? '✓ Đã nhận +10 XP hôm nay' : 'Chưa luyện hôm nay';
+        statusBadge.className = `badge ${practiced ? 'badge-jade' : 'badge-amber'}`;
+
+        const completeBtn = document.getElementById('calCompleteBtn');
+        completeBtn.textContent = practiced ? '✓ Đã hoàn thành hôm nay' : '✓ Hoàn thành chữ (+10 XP)';
+
+        const grid = document.getElementById('calCharGrid');
+        grid.innerHTML = VOCAB_DATA.map((v, idx) => {
+          const isDone = appState.practicedCharsToday.includes(v.id);
+          return `
+            <button type="button" class="char-pick-btn ${idx === calItemIndex ? 'active' : ''} ${isDone ? 'done' : ''}" data-cal-idx="${idx}">
+              <span class="zh" style="font-size:1.45rem; font-weight:700;">${v.focusChar}</span>
+              <span style="font-size:0.72rem; color:var(--ink-muted);">${v.focusPinyin}</span>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-cal-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            calItemIndex = Number(btn.dataset.calIdx);
+            calStrokes = [];
+            renderCalligraphyUI();
+            redrawCalligraphy();
+          });
+        });
+
+        redrawCalligraphy();
+      }
+
+      document.getElementById('calGuideToggle').addEventListener('click', function () {
+        calShowGuide = !calShowGuide;
+        this.textContent = calShowGuide ? '👁️ Ẩn chữ mẫu mờ' : '👁️ Hiện chữ mẫu mờ';
+        redrawCalligraphy();
+      });
+      document.getElementById('calUndoBtn').addEventListener('click', () => {
+        calStrokes.pop();
+        redrawCalligraphy();
+      });
+      document.getElementById('calClearBtn').addEventListener('click', () => {
+        calStrokes = [];
+        redrawCalligraphy();
+      });
+      document.getElementById('calSpeakBtn').addEventListener('click', () => {
+        const item = getCalItem();
+        AudioEngine.speak(item.focusChar, 0.85, null, item.focusTone);
+      });
+      document.getElementById('calCompleteBtn').addEventListener('click', () => {
+        const item = getCalItem();
+        if (calStrokes.length === 0) {
+          showToast('🖌️ Hãy viết ít nhất 1 nét lên khung Điền Tự Cách trước nhé!');
+          return;
+        }
+        if (appState.practicedCharsToday.includes(item.id)) {
+          AudioEngine.playEffect('flip');
+          showToast(`Bạn đã nhận +10 XP cho chữ "${item.focusChar}" hôm nay rồi. Tuyệt vời vì tiếp tục luyện tập!`);
+          return;
+        }
+        appState.practicedCharsToday.push(item.id);
+        incrementQuest('q_calligraphy', 1);
+        awardRewards(10, 2);
+        AudioEngine.playEffect('correct');
+        showToast(`✨ Hoàn thành chữ "${item.focusChar}"! Nhận +10 XP và +2 💎`);
+        renderCalligraphyUI();
+      });
+
+      window.addEventListener('resize', () => {
+        if (currentTab === 'calligraphy') resizeCalligraphyCanvas();
+      });
+
+      /* ========================================================================
+         11. TAB 4: ĐẤU TRƯỜNG (4 UNLOCKED MODES)
+         ======================================================================== */
+      function showArenaHub() {
+        cleanupActiveSession();
+        document.getElementById('arenaHub').style.display = 'block';
+        document.getElementById('arenaStage').style.display = 'none';
+        document.getElementById('arenaStage').innerHTML = '';
+        document.getElementById('hubQuizWins').textContent = `Đã thắng: ${appState.stats.quizWins}`;
+        document.getElementById('hubMatchWins').textContent = `Đã thắng: ${appState.stats.matchWins}`;
+        document.getElementById('hubToneWins').textContent = `Đã thắng: ${appState.stats.toneWins}`;
+        document.getElementById('hubBossWins').textContent = `Hạ Boss: ${appState.stats.bossWins}`;
+      }
+
+      document.querySelectorAll('[data-arena-start]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.arenaStart;
+          cleanupActiveSession();
+          document.getElementById('arenaHub').style.display = 'none';
+          document.getElementById('arenaStage').style.display = 'block';
+          if (mode === 'quiz') startSpeedQuiz();
+          if (mode === 'match') startMatchGame();
+          if (mode === 'tone') startToneMaster();
+          if (mode === 'boss') renderBossDifficultySelect();
+        });
+      });
+
+      /* --- MODE 4.1: TRẮC NGHIỆM TỐC ĐỘ --- */
+      function startSpeedQuiz() {
+        const stage = document.getElementById('arenaStage');
+        const questions = shuffle(VOCAB_DATA).slice(0, 10);
+        let qIdx = 0;
+        let correctCount = 0;
+        let answered = false;
+        let rewardClaimed = false;
+
+        function renderQ() {
+          if (qIdx >= questions.length) {
+            if (!rewardClaimed) {
+              rewardClaimed = true;
+              const xp = correctCount * 5 + (correctCount >= 7 ? 15 : 0);
+              const gems = correctCount >= 7 ? 5 : 2;
+              if (correctCount >= 6) appState.stats.quizWins += 1;
+              appState.stats.totalCorrect += correctCount;
+              appState.stats.totalAttempts += questions.length;
+              incrementQuest('q_arena', 1);
+              awardRewards(xp, gems);
+              AudioEngine.playEffect(correctCount >= 6 ? 'victory' : 'flip');
+            }
+            const xpShown = correctCount * 5 + (correctCount >= 7 ? 15 : 0);
+            const gemsShown = correctCount >= 7 ? 5 : 2;
+            stage.innerHTML = `
+              <div class="card" style="text-align:center; max-width:620px; margin:0 auto;">
+                <span class="badge badge-jade">Hoàn thành Trắc Nghiệm</span>
+                <h2 style="margin:10px 0 4px;">Kết quả: <span class="tabular">${correctCount} / ${questions.length}</span> câu đúng</h2>
+                <p class="card-sub">Độ chính xác ${Math.round((correctCount / questions.length) * 100)}% • Thưởng: <strong class="tabular">+${xpShown} XP</strong> & <strong class="tabular">+${gemsShown} 💎</strong></p>
+                <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:18px;">
+                  <button type="button" class="btn btn-primary" id="quizReplayBtn">↻ Chơi lại</button>
+                  <button type="button" class="btn" id="quizBackBtn">← Về Đấu Trường</button>
+                </div>
+              </div>
+            `;
+            document.getElementById('quizReplayBtn').addEventListener('click', startSpeedQuiz);
+            document.getElementById('quizBackBtn').addEventListener('click', showArenaHub);
+            return;
+          }
+
+          answered = false;
+          const item = questions[qIdx];
+          const askMeaning = qIdx % 2 === 0;
+          const distractors = shuffle(VOCAB_DATA.filter(v => v.id !== item.id)).slice(0, 3);
+          const options = shuffle([item, ...distractors]);
+
+          stage.innerHTML = `
+            <div class="card" style="max-width:680px; margin:0 auto;">
+              <div class="card-header">
+                <button type="button" class="btn btn-sm" id="quizExitBtn">← Thoát</button>
+                <span class="badge tabular">Câu ${qIdx + 1} / ${questions.length}</span>
+                <span class="badge badge-jade tabular">Đúng: ${correctCount}</span>
+              </div>
+              <div class="progress-track" style="margin-bottom:16px;">
+                <div class="progress-fill" style="width:${(qIdx / questions.length) * 100}%;"></div>
+              </div>
+
+              <div style="text-align:center; padding:12px 0;">
+                <div style="font-size:0.85rem; color:var(--ink-muted); margin-bottom:6px;">
+                  ${askMeaning ? 'Chọn nghĩa tiếng Việt đúng của từ:' : 'Chọn chữ Hán tương ứng với nghĩa:'}
+                </div>
+                ${askMeaning
+                  ? `<div class="zh" style="font-size:3rem; font-weight:700;">${item.hanzi}</div>
+                     <button type="button" class="btn btn-sm btn-soft" id="quizSpeakBtn" style="margin-top:6px;">🔊 Nghe phát âm</button>`
+                  : `<div style="font-size:1.6rem; font-weight:700;">${item.meaning}</div>
+                     <div style="font-size:0.9rem; color:var(--ink-muted); margin-top:4px;">Hán-Việt: ${item.hanViet}</div>`
+                }
+              </div>
+
+              <div class="option-grid">
+                ${options.map(opt => `
+                  <button type="button" class="option-btn" data-opt-id="${opt.id}">
+                    <span class="${askMeaning ? '' : 'zh'}" style="${askMeaning ? '' : 'font-size:1.35rem;'}">${askMeaning ? opt.meaning : opt.hanzi}</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <div id="quizFeedback" style="margin-top:14px;"></div>
+            </div>
+          `;
+
+          document.getElementById('quizExitBtn').addEventListener('click', showArenaHub);
+          const spk = document.getElementById('quizSpeakBtn');
+          if (spk) spk.addEventListener('click', () => AudioEngine.speak(item.hanzi, 1.0, null, item.focusTone));
+
+          stage.querySelectorAll('[data-opt-id]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (answered) return;
+              answered = true;
+              const isCorrect = btn.dataset.optId === item.id;
+              stage.querySelectorAll('[data-opt-id]').forEach(b => {
+                b.disabled = true;
+                if (b.dataset.optId === item.id) b.classList.add('correct');
+                else if (b === btn && !isCorrect) b.classList.add('wrong');
+              });
+
+              const fb = document.getElementById('quizFeedback');
+              if (isCorrect) {
+                correctCount++;
+                AudioEngine.playEffect('correct');
+                fb.innerHTML = `
+                  <div class="notice-box correct">
+                    <strong>Chính xác!</strong> <span class="zh">${item.hanzi}</span> (${renderColoredPinyin(item)}) — ${item.meaning} (${item.hanViet}).
+                  </div>
+                `;
+                safeTimeout(() => { qIdx++; renderQ(); }, 950);
+              } else {
+                AudioEngine.playEffect('wrong');
+                fb.innerHTML = `
+                  <div class="notice-box wrong">
+                    <strong>Chưa chính xác.</strong> Đáp án đúng là <strong class="zh">${item.hanzi}</strong> (${renderColoredPinyin(item)}) — <strong>${item.meaning}</strong>.<br/>
+                    <span>Hán-Việt: ${item.hanViet} • Bộ thủ: ${item.radical}</span>
+                  </div>
+                  <div style="text-align:right; margin-top:10px;">
+                    <button type="button" class="btn btn-primary btn-sm" id="quizNextBtn">Câu tiếp theo →</button>
+                  </div>
+                `;
+                document.getElementById('quizNextBtn').addEventListener('click', () => { qIdx++; renderQ(); });
+              }
+            });
+          });
+        }
+
+        renderQ();
+      }
+
+      /* --- MODE 4.2: LIÊN HOÀN GHÉP ĐÔI --- */
+      function startMatchGame() {
+        const stage = document.getElementById('arenaStage');
+        const pairs = shuffle(VOCAB_DATA).slice(0, 6);
+        const cards = shuffle([
+          ...pairs.map(v => ({ uid: v.id + '_zh', pairId: v.id, type: 'zh', item: v })),
+          ...pairs.map(v => ({ uid: v.id + '_vi', pairId: v.id, type: 'vi', item: v }))
+        ]);
+
+        let hidePinyin = false;
+        let usedPinyinHint = true;
+        let selected = null;
+        let isLocked = false;
+        let matchedPairs = 0;
+        let attempts = 0;
+        let combo = 0;
+        let elapsedSec = 0;
+        let rewardClaimed = false;
+
+        safeInterval(() => {
+          elapsedSec++;
+          const tEl = document.getElementById('matchTimer');
+          if (tEl) tEl.textContent = `⏱️ ${elapsedSec}s`;
+        }, 1000);
+
+        function renderBoard() {
+          stage.innerHTML = `
+            <div class="card">
+              <div class="card-header">
+                <button type="button" class="btn btn-sm" id="matchExitBtn">← Thoát</button>
+                <div class="pill-row">
+                  <button type="button" class="filter-pill ${hidePinyin ? 'active' : ''}" id="matchPinyinToggle">
+                    ${hidePinyin ? '🙈 Đang ẩn Pinyin (+15 XP)' : '👁️ Ẩn Pinyin (+15 XP)'}
+                  </button>
+                  <span class="badge tabular" id="matchTimer">⏱️ ${elapsedSec}s</span>
+                  <span class="badge badge-jade tabular" id="matchProgress">${matchedPairs} / 6 cặp</span>
+                </div>
+              </div>
+
+              <div class="match-grid" id="matchGrid">
+                ${cards.map(c => `
+                  <button type="button" class="match-card" data-uid="${c.uid}">
+                    ${c.type === 'zh'
+                      ? `<span class="zh" style="font-size:1.55rem; font-weight:700;">${c.item.hanzi}</span>
+                         <span class="match-py" style="font-size:0.78rem; ${hidePinyin ? 'display:none;' : ''}">${renderColoredPinyin(c.item)}</span>`
+                      : `<span style="font-size:0.88rem; font-weight:600;">${c.item.meaning}</span>
+                         <span style="font-size:0.72rem; color:var(--ink-muted);">${c.item.hanViet}</span>`
+                    }
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+
+          document.getElementById('matchExitBtn').addEventListener('click', showArenaHub);
+          document.getElementById('matchPinyinToggle').addEventListener('click', () => {
+            hidePinyin = !hidePinyin;
+            if (!hidePinyin) usedPinyinHint = true;
+            else if (attempts === 0) usedPinyinHint = false;
+            stage.querySelectorAll('.match-py').forEach(el => {
+              el.style.display = hidePinyin ? 'none' : '';
+            });
+            const btn = document.getElementById('matchPinyinToggle');
+            btn.classList.toggle('active', hidePinyin);
+            btn.textContent = hidePinyin ? '🙈 Đang ẩn Pinyin (+15 XP)' : '👁️ Ẩn Pinyin (+15 XP)';
+          });
+
+          stage.querySelectorAll('.match-card').forEach(btn => {
+            btn.addEventListener('click', () => handleCardTap(btn));
+          });
+        }
+
+        function handleCardTap(btn) {
+          if (isLocked || btn.classList.contains('matched')) return;
+          const card = cards.find(c => c.uid === btn.dataset.uid);
+          if (!card) return;
+
+          if (card.type === 'zh') {
+            AudioEngine.speak(card.item.hanzi, 1.0, null, card.item.focusTone);
+          }
+
+          if (!selected) {
+            selected = { btn, card };
+            btn.classList.add('selected');
+            return;
+          }
+
+          if (selected.card.uid === card.uid) {
+            btn.classList.remove('selected');
+            selected = null;
+            return;
+          }
+
+          attempts++;
+          isLocked = true;
+          const first = selected;
+          selected = null;
+
+          if (first.card.pairId === card.pairId && first.card.type !== card.type) {
+            matchedPairs++;
+            combo++;
+            first.btn.classList.remove('selected');
+            first.btn.classList.add('matched');
+            btn.classList.add('matched');
+            AudioEngine.playEffect(combo >= 2 ? 'combo' : 'correct');
+            const pEl = document.getElementById('matchProgress');
+            if (pEl) pEl.textContent = `${matchedPairs} / 6 cặp`;
+            isLocked = false;
+
+            if (matchedPairs === 6 && !rewardClaimed) {
+              rewardClaimed = true;
+              cleanupActiveSession();
+              const accuracy = Math.round((6 / Math.max(6, attempts)) * 100);
+              const bonusHidden = (!usedPinyinHint && hidePinyin) ? 15 : 0;
+              const xp = 35 + bonusHidden;
+              const gems = 5;
+              appState.stats.matchWins += 1;
+              appState.stats.totalCorrect += 6;
+              appState.stats.totalAttempts += attempts;
+              incrementQuest('q_arena', 1);
+              awardRewards(xp, gems);
+              AudioEngine.playEffect('victory');
+
+              safeTimeout(() => {
+                stage.innerHTML = `
+                  <div class="card" style="text-align:center; max-width:580px; margin:0 auto;">
+                    <span class="badge badge-jade">Hoàn thành Liên Hoàn Ghép Đôi</span>
+                    <h2 style="margin:10px 0 6px;">Xuất sắc! Hoàn thành trong <span class="tabular">${elapsedSec}s</span></h2>
+                    <p class="card-sub">Độ chính xác: <strong class="tabular">${accuracy}%</strong> • Thưởng: <strong class="tabular">+${xp} XP</strong>${bonusHidden ? ' (gồm +15 XP ẩn Pinyin)' : ''} & <strong class="tabular">+${gems} 💎</strong></p>
+                    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:18px;">
+                      <button type="button" class="btn btn-jade" id="matchReplayBtn">↻ Chơi ván mới</button>
+                      <button type="button" class="btn" id="matchBackBtn">← Về Đấu Trường</button>
+                    </div>
+                  </div>
+                `;
+                document.getElementById('matchReplayBtn').addEventListener('click', startMatchGame);
+                document.getElementById('matchBackBtn').addEventListener('click', showArenaHub);
+              }, 350);
+            }
+          } else {
+            combo = 0;
+            AudioEngine.playEffect('wrong');
+            first.btn.classList.remove('selected');
+            first.btn.classList.add('shake');
+            btn.classList.add('shake');
+            safeTimeout(() => {
+              first.btn.classList.remove('shake');
+              btn.classList.remove('shake');
+              isLocked = false;
+            }, 460);
+          }
+        }
+
+        renderBoard();
+      }
+
+      /* --- MODE 4.3: BẬC THẦY THANH ĐIỆU --- */
+      const TONE_META = [
+        { num: 1, name: 'Thanh 1 (55)', desc: 'Cao, ngang đều', color: '#C83E37', path: 'M8 10 L66 10' },
+        { num: 2, name: 'Thanh 2 (35)', desc: 'Đi lên sắc nét', color: '#1D7A5F', path: 'M8 26 L66 8' },
+        { num: 3, name: 'Thanh 3 (214)', desc: 'Hạ thấp rồi vút nhẹ', color: '#2B4C7E', path: 'M8 22 L34 32 L66 12' },
+        { num: 4, name: 'Thanh 4 (51)', desc: 'Rơi nhanh dứt khoát', color: '#B45309', path: 'M8 8 L66 30' }
+      ];
+
+      function startToneMaster(blindModeInitial = false) {
+        cleanupActiveSession();
+        const stage = document.getElementById('arenaStage');
+        // Build 10 balanced rounds across all 4 tones (at least 2 of each tone)
+        const byTone = [1, 2, 3, 4].map(t => shuffle(VOCAB_DATA.filter(v => v.focusTone === t)));
+        const rounds = shuffle([
+          byTone[0][0], byTone[0][1],
+          byTone[1][0], byTone[1][1],
+          byTone[2][0], byTone[2][1],
+          byTone[3][0], byTone[3][1],
+          byTone[0][2], byTone[2][2]
+        ]);
+
+        let idx = 0;
+        let blindMode = blindModeInitial;
+        let answered = false;
+        let rewardClaimed = false;
+        const toneStats = { 1: { ok: 0, total: 0 }, 2: { ok: 0, total: 0 }, 3: { ok: 0, total: 0 }, 4: { ok: 0, total: 0 } };
+
+        function playCurrent(rate = 1.0) {
+          const item = rounds[idx];
+          if (item) AudioEngine.speak(item.focusChar, rate, null, item.focusTone);
+        }
+
+        function handleToneKey(e) {
+          if (idx >= rounds.length) return;
+          if (['1', '2', '3', '4'].includes(e.key) && !answered) {
+            e.preventDefault();
+            submitToneAnswer(Number(e.key));
+          } else if ((e.key === ' ' || e.key.toLowerCase() === 'r') && !e.repeat) {
+            e.preventDefault();
+            playCurrent(1.0);
+          } else if (e.key === 'Enter' && answered) {
+            e.preventDefault();
+            idx++;
+            renderRound();
+          }
+        }
+        registerSessionKeydown(handleToneKey);
+
+        function submitToneAnswer(chosenTone) {
+          if (answered) return;
+          answered = true;
+          const item = rounds[idx];
+          const isCorrect = chosenTone === item.focusTone;
+          toneStats[item.focusTone].total++;
+          if (isCorrect) toneStats[item.focusTone].ok++;
+
+          stage.querySelectorAll('[data-tone-choice]').forEach(btn => {
+            btn.disabled = true;
+            const t = Number(btn.dataset.toneChoice);
+            if (t === item.focusTone) btn.classList.add('correct');
+            else if (t === chosenTone && !isCorrect) btn.classList.add('wrong');
+          });
+
+          const reveal = document.getElementById('toneRevealBox');
+          AudioEngine.playEffect(isCorrect ? 'correct' : 'wrong');
+          reveal.innerHTML = `
+            <div class="notice-box ${isCorrect ? 'correct' : 'wrong'}">
+              <strong>${isCorrect ? 'Chuẩn xác!' : 'Chưa đúng thanh điệu.'}</strong>
+              Chữ <strong class="zh" style="font-size:1.15rem;">${item.focusChar}</strong> đọc là
+              <strong class="tone-${item.focusTone}">${item.focusPinyin}</strong> (Thanh ${item.focusTone}) — trong từ
+              <span class="zh">${item.hanzi}</span> (${item.meaning}).
+            </div>
+            <div style="text-align:right; margin-top:10px;">
+              <button type="button" class="btn btn-indigo btn-sm" id="toneNextBtn">Tiếp theo (Enter) →</button>
+            </div>
+          `;
+          document.getElementById('toneNextBtn').addEventListener('click', () => { idx++; renderRound(); });
+        }
+
+        function renderRound() {
+          if (idx >= rounds.length) {
+            cleanupActiveSession();
+            const totalOk = Object.values(toneStats).reduce((s, o) => s + o.ok, 0);
+            const mult = blindMode ? 1.5 : 1;
+            const xp = Math.round((totalOk * 5 + 10) * mult);
+            const gems = Math.round((totalOk >= 7 ? 6 : 3) * mult);
+
+            if (!rewardClaimed) {
+              rewardClaimed = true;
+              if (totalOk >= 6) appState.stats.toneWins += 1;
+              appState.stats.totalCorrect += totalOk;
+              appState.stats.totalAttempts += rounds.length;
+              incrementQuest('q_arena', 1);
+              awardRewards(xp, gems);
+              AudioEngine.playEffect(totalOk >= 6 ? 'victory' : 'flip');
+            }
+
+            stage.innerHTML = `
+              <div class="card" style="max-width:660px; margin:0 auto;">
+                <div style="text-align:center;">
+                  <span class="badge badge-indigo">Hoàn thành Bậc Thầy Thanh Điệu</span>
+                  <h2 style="margin:10px 0 4px;">Kết quả: <span class="tabular">${totalOk} / ${rounds.length}</span></h2>
+                  <p class="card-sub">${blindMode ? 'Chế độ Nghe Mù (+50% thưởng) • ' : ''}Nhận <strong class="tabular">+${xp} XP</strong> & <strong class="tabular">+${gems} 💎</strong></p>
+                </div>
+
+                <div class="grid-2" style="margin:16px 0;">
+                  ${TONE_META.map(tm => {
+                    const st = toneStats[tm.num];
+                    const pct = st.total ? Math.round((st.ok / st.total) * 100) : 0;
+                    return `
+                      <div class="fc-detail-box">
+                        <strong class="tone-${tm.num}">${tm.name}</strong>
+                        <div class="tabular" style="font-size:0.86rem; margin-top:4px;">Đúng ${st.ok} / ${st.total} (${pct}%)</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-indigo" id="toneReplayBtn">↻ Luyện lại</button>
+                  <button type="button" class="btn" id="toneBackBtn">← Về Đấu Trường</button>
+                </div>
+              </div>
+            `;
+            document.getElementById('toneReplayBtn').addEventListener('click', () => startToneMaster(blindMode));
+            document.getElementById('toneBackBtn').addEventListener('click', showArenaHub);
+            return;
+          }
+
+          answered = false;
+          const item = rounds[idx];
+
+          stage.innerHTML = `
+            <div class="card" style="max-width:700px; margin:0 auto;">
+              <div class="card-header">
+                <button type="button" class="btn btn-sm" id="toneExitBtn">← Thoát</button>
+                <div class="pill-row">
+                  <button type="button" class="filter-pill ${blindMode ? 'active' : ''}" id="toneBlindBtn">
+                    ${blindMode ? '🙈 Nghe Mù (+50%)' : '👁️ Bật Nghe Mù (+50%)'}
+                  </button>
+                  <span class="badge tabular">Vòng ${idx + 1} / ${rounds.length}</span>
+                </div>
+              </div>
+
+              <div style="text-align:center; padding:12px 0;">
+                ${blindMode
+                  ? `<div style="font-size:2.4rem; font-weight:700; color:var(--indigo);">🎧 ?</div>
+                     <div style="font-size:0.85rem; color:var(--ink-muted);">Lắng nghe và nhận diện thanh điệu (đã ẩn chữ Hán)</div>`
+                  : `<div class="zh" style="font-size:3.2rem; font-weight:700;">${item.focusChar}</div>
+                     <div style="font-size:0.85rem; color:var(--ink-muted);">Âm tiết trong từ "${item.hanzi}" (${item.meaning})</div>`
+                }
+
+                <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:12px;">
+                  <button type="button" class="btn btn-sm btn-jade" id="tonePlay10">🔊 Nghe 1.0x (Space)</button>
+                  <button type="button" class="btn btn-sm btn-soft" id="tonePlay065">🐢 Chậm 0.65x</button>
+                  <button type="button" class="btn btn-sm btn-soft" id="tonePlayPitch">🎹 Mô phỏng cao độ</button>
+                </div>
+              </div>
+
+              <div class="option-grid">
+                ${TONE_META.map(tm => `
+                  <button type="button" class="option-btn tone-btn" data-tone-choice="${tm.num}">
+                    <svg class="tone-svg" viewBox="0 0 74 36" aria-hidden="true">
+                      <line x1="6" y1="8" x2="68" y2="8" stroke="#E5DEC9" stroke-dasharray="3 3"/>
+                      <line x1="6" y1="30" x2="68" y2="30" stroke="#E5DEC9" stroke-dasharray="3 3"/>
+                      <path d="${tm.path}" stroke="${tm.color}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    </svg>
+                    <strong class="tone-${tm.num}">[${tm.num}] ${tm.name}</strong>
+                    <span style="font-size:0.78rem; color:var(--ink-muted);">${tm.desc}</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <div id="toneRevealBox" style="margin-top:14px;"></div>
+            </div>
+          `;
+
+          document.getElementById('toneExitBtn').addEventListener('click', showArenaHub);
+          document.getElementById('toneBlindBtn').addEventListener('click', () => {
+            blindMode = !blindMode;
+            renderRound();
+          });
+          document.getElementById('tonePlay10').addEventListener('click', () => playCurrent(1.0));
+          document.getElementById('tonePlay065').addEventListener('click', () => playCurrent(0.65));
+          document.getElementById('tonePlayPitch').addEventListener('click', () => AudioEngine.playToneContour(item.focusTone));
+
+          stage.querySelectorAll('[data-tone-choice]').forEach(btn => {
+            btn.addEventListener('click', () => submitToneAnswer(Number(btn.dataset.toneChoice)));
+          });
+
+          // Auto-play audio on round load
+          safeTimeout(() => playCurrent(1.0), 180);
+        }
+
+        renderRound();
+      }
+
+      /* --- MODE 4.4: QUYẾT ĐẤU BOSS CỔ PHONG (MẶC LONG HỘ PHÁP 墨龙护法) --- */
+      function renderBossDifficultySelect() {
+        const stage = document.getElementById('arenaStage');
+        stage.innerHTML = `
+          <div class="card" style="max-width:760px; margin:0 auto;">
+            <div class="card-header">
+              <button type="button" class="btn btn-sm" id="bossBackHub">← Về Đấu Trường</button>
+              <span class="badge badge-cinnabar">墨龙护法 • Boss Cổ Phong</span>
+            </div>
+
+            <div style="text-align:center; padding:8px 0 18px;">
+              <svg viewBox="0 0 120 120" width="96" height="96" aria-hidden="true">
+                <circle cx="60" cy="60" r="54" fill="#1F2421" stroke="#C83E37" stroke-width="3"/>
+                <path d="M28 74 Q44 36 60 44 Q76 52 92 34" stroke="#E5DEC9" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <circle cx="46" cy="54" r="4" fill="#C83E37"/>
+                <circle cx="74" cy="54" r="4" fill="#C83E37"/>
+                <text x="60" y="92" text-anchor="middle" fill="#FBF8F3" font-size="22" font-family="serif" font-weight="700">墨龙</text>
+              </svg>
+              <h2 style="margin:8px 0 4px;">Mặc Long Hộ Pháp (墨龙护法)</h2>
+              <p class="card-sub">Chọn cấp độ khiêu chiến. Trả lời đúng liên tiếp ≥ 3 câu để kích hoạt <strong>Bạo Kích (1.5x sát thương)</strong>.</p>
+            </div>
+
+            <div class="grid-3">
+              <div class="fc-detail-box" style="text-align:center; padding:16px;">
+                <span class="badge badge-jade">Sơ Cấp</span>
+                <h3 style="margin:10px 0 4px;" class="tabular">80 HP Boss</h3>
+                <p class="card-sub" style="margin-bottom:14px;">Sát thương Boss nhẹ, phù hợp khởi động.</p>
+                <button type="button" class="btn btn-jade" style="width:100%;" data-boss-diff="easy">Khiêu chiến</button>
+              </div>
+              <div class="fc-detail-box" style="text-align:center; padding:16px;">
+                <span class="badge badge-indigo">Trung Cấp</span>
+                <h3 style="margin:10px 0 4px;" class="tabular">100 HP Boss</h3>
+                <p class="card-sub" style="margin-bottom:14px;">Cân bằng tốc độ, có pha nghe & ẩn Pinyin.</p>
+                <button type="button" class="btn btn-indigo" style="width:100%;" data-boss-diff="normal">Khiêu chiến</button>
+              </div>
+              <div class="fc-detail-box" style="text-align:center; padding:16px;">
+                <span class="badge badge-cinnabar">Cao Thủ</span>
+                <h3 style="margin:10px 0 4px;" class="tabular">120 HP Boss</h3>
+                <p class="card-sub" style="margin-bottom:14px;">Boss tấn công mạnh, thưởng XP & Ngọc lớn.</p>
+                <button type="button" class="btn btn-primary" style="width:100%;" data-boss-diff="hard">Khiêu chiến</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('bossBackHub').addEventListener('click', showArenaHub);
+        stage.querySelectorAll('[data-boss-diff]').forEach(btn => {
+          btn.addEventListener('click', () => startBossBattle(btn.dataset.bossDiff));
+        });
+      }
+
+      function startBossBattle(diffKey) {
+        const config = {
+          easy: { label: 'Sơ Cấp', bossMax: 80, bossDmg: 15, rewardXp: 55, rewardGems: 8 },
+          normal: { label: 'Trung Cấp', bossMax: 100, bossDmg: 20, rewardXp: 80, rewardGems: 12 },
+          hard: { label: 'Cao Thủ', bossMax: 120, bossDmg: 25, rewardXp: 110, rewardGems: 18 }
+        }[diffKey];
+
+        const stage = document.getElementById('arenaStage');
+        let playerHp = 100;
+        let bossHp = config.bossMax;
+        let combo = 0;
+        let answered = false;
+        let rewardClaimed = false;
+        const missedWords = [];
+        let pool = shuffle(VOCAB_DATA);
+
+        function nextItem() {
+          if (pool.length === 0) pool = shuffle(VOCAB_DATA);
+          return pool.pop();
+        }
+
+        function getPhase() {
+          const ratio = bossHp / config.bossMax;
+          if (ratio > 0.66) return { num: 1, name: 'Giai đoạn 1: Khai Ấn Hán Tự' };
+          if (ratio > 0.33) return { num: 2, name: 'Giai đoạn 2: Thính Âm & Thanh Điệu' };
+          return { num: 3, name: 'Giai đoạn 3: Ẩn Tàng Pinyin (Cuồng Nộ)' };
+        }
+
+        function renderBattleEnd(victory) {
+          if (!rewardClaimed) {
+            rewardClaimed = true;
+            const xp = victory ? config.rewardXp : 15;
+            const gems = victory ? config.rewardGems : 2;
+            if (victory) appState.stats.bossWins += 1;
+            incrementQuest('q_arena', 1);
+            awardRewards(xp, gems);
+            AudioEngine.playEffect(victory ? 'victory' : 'defeat');
+          }
+
+          const uniqueMissed = [...new Map(missedWords.map(w => [w.id, w])).values()];
+
+          stage.innerHTML = `
+            <div class="card" style="max-width:680px; margin:0 auto;">
+              <div style="text-align:center;">
+                <span class="badge ${victory ? 'badge-jade' : 'badge-cinnabar'}">${victory ? '🏆 CHIẾN THẮNG BOSS' : '🛡️ TẠM THẤT BẠI'}</span>
+                <h2 style="margin:10px 0 4px;">${victory ? 'Bạn đã khuất phục Mặc Long Hộ Pháp!' : 'Mặc Long Hộ Pháp vẫn còn trụ vững!'}</h2>
+                <p class="card-sub">
+                  Cấp độ ${config.label} • Thưởng:
+                  <strong class="tabular">+${victory ? config.rewardXp : 15} XP</strong> &
+                  <strong class="tabular">+${victory ? config.rewardGems : 2} 💎</strong>
+                </p>
+              </div>
+
+              ${uniqueMissed.length > 0 ? `
+                <div style="margin-top:18px;">
+                  <h3 style="font-size:0.95rem; margin:0 0 8px;">Ôn lại các từ đánh trượt (chạm để nghe):</h3>
+                  <div class="pill-row">
+                    ${uniqueMissed.map(w => `
+                      <button type="button" class="vocab-chip" data-review-id="${w.id}">
+                        <strong class="zh">${w.hanzi}</strong>
+                        <span>${renderColoredPinyin(w)}</span>
+                        <span style="color:var(--ink-muted);">— ${w.meaning}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : `<div class="notice-box correct" style="margin-top:16px; text-align:center;">Hoàn hảo! Bạn không bỏ lỡ từ nào trong trận đấu này.</div>`}
+
+              <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:20px;">
+                <button type="button" class="btn btn-primary" id="bossReplayBtn">↻ Tái đấu (${config.label})</button>
+                <button type="button" class="btn" id="bossChangeDiffBtn">Đổi độ khó</button>
+                <button type="button" class="btn" id="bossExitHubBtn">← Về Đấu Trường</button>
+              </div>
+            </div>
+          `;
+
+          stage.querySelectorAll('[data-review-id]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const w = VOCAB_DATA.find(v => v.id === btn.dataset.reviewId);
+              if (w) AudioEngine.speak(w.hanzi, 0.85, null, w.focusTone);
+            });
+          });
+          document.getElementById('bossReplayBtn').addEventListener('click', () => startBossBattle(diffKey));
+          document.getElementById('bossChangeDiffBtn').addEventListener('click', renderBossDifficultySelect);
+          document.getElementById('bossExitHubBtn').addEventListener('click', showArenaHub);
+        }
+
+        function renderTurn(floatText = '') {
+          if (bossHp <= 0) { renderBattleEnd(true); return; }
+          if (playerHp <= 0) { renderBattleEnd(false); return; }
+
+          answered = false;
+          const phase = getPhase();
+          const item = nextItem();
+          const distractors = shuffle(VOCAB_DATA.filter(v => v.id !== item.id)).slice(0, 3);
+          const options = shuffle([item, ...distractors]);
+
+          // Determine question type by combat phase
+          let promptHtml = '';
+          let optionType = 'meaning';
+          if (phase.num === 1) {
+            optionType = 'meaning';
+            promptHtml = `
+              <div style="font-size:0.84rem; color:var(--ink-muted);">Chọn nghĩa tiếng Việt đúng để tung đòn:</div>
+              <div class="zh" style="font-size:3rem; font-weight:700; margin:4px 0;">${item.hanzi}</div>
+              <div style="font-size:1.05rem; font-weight:600;">${renderColoredPinyin(item)}</div>
+            `;
+          } else if (phase.num === 2) {
+            optionType = 'hanzi';
+            promptHtml = `
+              <div style="font-size:0.84rem; color:var(--ink-muted);">Nghe âm thanh và chọn đúng chữ Hán:</div>
+              <div style="margin:10px 0;">
+                <button type="button" class="btn btn-jade" id="bossListenBtn">🔊 Nghe chiêu thức</button>
+              </div>
+              <div style="font-size:0.84rem; color:var(--ink-muted);">Gợi ý Hán-Việt: <strong>${item.hanViet}</strong></div>
+            `;
+          } else {
+            optionType = 'meaning';
+            promptHtml = `
+              <div style="font-size:0.84rem; color:var(--cinnabar); font-weight:600;">Ẩn Pinyin! Nhận diện trực tiếp Hán tự:</div>
+              <div class="zh" style="font-size:3.2rem; font-weight:700; margin:6px 0;">${item.hanzi}</div>
+              <button type="button" class="btn btn-sm btn-soft" id="bossListenBtn">🔊 Nghe nhanh</button>
+            `;
+          }
+
+          stage.innerHTML = `
+            <div class="card" style="max-width:740px; margin:0 auto;">
+              <div class="card-header">
+                <button type="button" class="btn btn-sm" id="bossQuitBtn">← Rút lui</button>
+                <span class="badge badge-amber">${phase.name}</span>
+                <span class="badge ${combo >= 3 ? 'badge-cinnabar' : ''} tabular">🔥 Combo: ${combo}${combo >= 3 ? ' (Bạo kích!)' : ''}</span>
+              </div>
+
+              <div class="boss-arena-header">
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
+                    <strong>Học Viên</strong>
+                    <span class="tabular">${playerHp} / 100 HP</span>
+                  </div>
+                  <div class="hp-bar-track"><div class="hp-bar-fill hp-player" style="width:${playerHp}%;"></div></div>
+                </div>
+
+                <div style="font-size:1.2rem; font-weight:800; color:#FDE68A;">VS</div>
+
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
+                    <strong>墨龙护法 (${config.label})</strong>
+                    <span class="tabular">${bossHp} / ${config.bossMax} HP</span>
+                  </div>
+                  <div class="hp-bar-track"><div class="hp-bar-fill hp-boss" style="width:${Math.max(0, (bossHp / config.bossMax) * 100)}%;"></div></div>
+                </div>
+
+                ${floatText ? `<div class="float-dmg">${floatText}</div>` : ''}
+              </div>
+
+              <div style="text-align:center; padding:16px 0 8px;">${promptHtml}</div>
+
+              <div class="option-grid">
+                ${options.map(opt => `
+                  <button type="button" class="option-btn" data-boss-opt="${opt.id}">
+                    <span class="${optionType === 'hanzi' ? 'zh' : ''}" style="${optionType === 'hanzi' ? 'font-size:1.4rem;' : ''}">
+                      ${optionType === 'hanzi' ? opt.hanzi : opt.meaning}
+                    </span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <div id="bossFeedback" style="margin-top:14px;"></div>
+            </div>
+          `;
+
+          document.getElementById('bossQuitBtn').addEventListener('click', showArenaHub);
+          const listenBtn = document.getElementById('bossListenBtn');
+          if (listenBtn) {
+            listenBtn.addEventListener('click', () => AudioEngine.speak(item.hanzi, 0.95, null, item.focusTone));
+            if (phase.num === 2) safeTimeout(() => AudioEngine.speak(item.hanzi, 0.95, null, item.focusTone), 200);
+          }
+
+          stage.querySelectorAll('[data-boss-opt]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (answered) return;
+              answered = true;
+              const isCorrect = btn.dataset.bossOpt === item.id;
+              stage.querySelectorAll('[data-boss-opt]').forEach(b => {
+                b.disabled = true;
+                if (b.dataset.bossOpt === item.id) b.classList.add('correct');
+                else if (b === btn && !isCorrect) b.classList.add('wrong');
+              });
+
+              const fb = document.getElementById('bossFeedback');
+              if (isCorrect) {
+                combo++;
+                const isCrit = combo >= 3;
+                const dmg = isCrit ? 24 : 16;
+                bossHp = Math.max(0, bossHp - dmg);
+                AudioEngine.playEffect(isCrit ? 'combo' : 'hitBoss');
+                fb.innerHTML = `<div class="notice-box correct"><strong>${isCrit ? '💥 Bạo kích!' : '⚔️ Trúng đích!'}</strong> Gây <span class="tabular">${dmg}</span> sát thương lên Mặc Long Hộ Pháp.</div>`;
+                safeTimeout(() => renderTurn(isCrit ? `💥 -${dmg}` : `-${dmg}`), 850);
+              } else {
+                combo = 0;
+                missedWords.push(item);
+                playerHp = Math.max(0, playerHp - config.bossDmg);
+                AudioEngine.playEffect('bossAttack');
+                fb.innerHTML = `
+                  <div class="notice-box wrong">
+                    <strong>Mặc Long phản công (-${config.bossDmg} HP)!</strong>
+                    Đáp án đúng: <strong class="zh">${item.hanzi}</strong> (${renderColoredPinyin(item)}) — <strong>${item.meaning}</strong> (${item.hanViet}).
+                  </div>
+                  <div style="text-align:right; margin-top:10px;">
+                    <button type="button" class="btn btn-primary btn-sm" id="bossNextTurnBtn">Tiếp tục chiến đấu →</button>
+                  </div>
+                `;
+                document.getElementById('bossNextTurnBtn').addEventListener('click', () => renderTurn());
+              }
+            });
+          });
+        }
+
+        renderTurn();
+      }
+
+      /* ========================================================================
+         12. TAB 5: HỘI THOẠI THỰC TẾ & NHẬP VAI
+         ======================================================================== */
+      let dlgScenarioId = DIALOGUE_SCENARIOS[0].id;
+      let dlgMode = 'listen'; // 'listen' | 'roleplay'
+      let dlgShowPinyin = true;
+      let dlgShowVi = true;
+      let dlgHideRpPinyin = false;
+      let dialoguePlaying = false;
+
+      function getActiveScenario() {
+        return DIALOGUE_SCENARIOS.find(s => s.id === dlgScenarioId) || DIALOGUE_SCENARIOS[0];
+      }
+
+      function renderDialogueModule() {
+        cleanupActiveSession();
+        const sel = document.getElementById('dlgScenarioSelector');
+        sel.innerHTML = DIALOGUE_SCENARIOS.map(s => `
+          <button type="button" class="filter-pill ${s.id === dlgScenarioId ? 'active' : ''}" data-dlg-id="${s.id}">
+            ${s.title} <span class="zh" style="opacity:0.85;">(${s.zhTitle})</span>
+          </button>
+        `).join('');
+
+        sel.querySelectorAll('[data-dlg-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            dlgScenarioId = btn.dataset.dlgId;
+            renderDialogueModule();
+          });
+        });
+
+        document.getElementById('dlgModeListen').classList.toggle('active', dlgMode === 'listen');
+        document.getElementById('dlgModeRoleplay').classList.toggle('active', dlgMode === 'roleplay');
+
+        if (dlgMode === 'listen') renderListenDialogue();
+        else startRoleplaySession();
+      }
+
+      document.getElementById('dlgModeListen').addEventListener('click', () => {
+        dlgMode = 'listen';
+        renderDialogueModule();
+      });
+      document.getElementById('dlgModeRoleplay').addEventListener('click', () => {
+        dlgMode = 'roleplay';
+        renderDialogueModule();
+      });
+
+      function renderListenDialogue() {
+        const sc = getActiveScenario();
+        const container = document.getElementById('dialogueContent');
+
+        container.innerHTML = `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">${sc.title} <span class="zh">(${sc.zhTitle})</span></h3>
+                <p class="card-sub">${sc.context}</p>
+              </div>
+              <div class="pill-row">
+                <button type="button" class="btn btn-sm btn-jade" id="dlgPlayAllBtn">▶ Phát toàn bộ hội thoại</button>
+                <button type="button" class="filter-pill ${dlgShowPinyin ? 'active' : ''}" id="dlgTogglePy">Pinyin</button>
+                <button type="button" class="filter-pill ${dlgShowVi ? 'active' : ''}" id="dlgToggleVi">Nghĩa Việt</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <div style="font-size:0.8rem; color:var(--ink-muted); margin-bottom:6px;">Từ vựng trọng tâm (chạm để nghe):</div>
+              <div class="pill-row">
+                ${sc.vocab.map(v => `
+                  <button type="button" class="vocab-chip" data-dlg-vocab="${escapeHtml(v.zh)}">
+                    <strong class="zh">${v.zh}</strong>
+                    <span style="color:var(--indigo);">${v.py}</span>
+                    <span style="color:var(--ink-muted);">• ${v.vi}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="chat-stream" id="dlgChatStream">
+              ${sc.turns.map((t, i) => `
+                <div class="chat-bubble ${t.speaker}" id="dlg-line-${i}">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+                    <strong style="font-size:0.8rem; color:var(--ink-muted);">${t.name}</strong>
+                    <div style="display:flex; gap:6px;">
+                      <button type="button" class="btn btn-sm btn-soft" style="min-height:36px; padding:4px 10px;" data-line-play="${i}" data-rate="1.0">🔊 1.0x</button>
+                      <button type="button" class="btn btn-sm btn-soft" style="min-height:36px; padding:4px 10px;" data-line-play="${i}" data-rate="0.65">🐢 0.65x</button>
+                    </div>
+                  </div>
+                  <div class="zh" style="font-size:1.15rem; font-weight:600;">${t.zh}</div>
+                  ${dlgShowPinyin ? `<div style="font-size:0.86rem; color:var(--indigo); margin-top:2px;">${t.py}</div>` : ''}
+                  ${dlgShowVi ? `<div style="font-size:0.86rem; color:var(--ink-muted); margin-top:2px;">${t.vi}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        container.querySelectorAll('[data-dlg-vocab]').forEach(btn => {
+          btn.addEventListener('click', () => AudioEngine.speak(btn.dataset.dlgVocab, 0.95));
+        });
+
+        container.querySelectorAll('[data-line-play]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            dialoguePlaying = false;
+            const i = Number(btn.dataset.linePlay);
+            const rate = Number(btn.dataset.rate);
+            highlightDialogueLine(i);
+            AudioEngine.speak(sc.turns[i].zh, rate, () => clearDialogueHighlight());
+          });
+        });
+
+        document.getElementById('dlgTogglePy').addEventListener('click', () => {
+          dlgShowPinyin = !dlgShowPinyin;
+          renderListenDialogue();
+        });
+        document.getElementById('dlgToggleVi').addEventListener('click', () => {
+          dlgShowVi = !dlgShowVi;
+          renderListenDialogue();
+        });
+
+        document.getElementById('dlgPlayAllBtn').addEventListener('click', function () {
+          if (dialoguePlaying) {
+            cleanupActiveSession();
+            clearDialogueHighlight();
+            this.textContent = '▶ Phát toàn bộ hội thoại';
+            return;
+          }
+          dialoguePlaying = true;
+          this.textContent = '⏹ Dừng phát';
+          playLineSequence(0, sc.turns, this);
+        });
+      }
+
+      function highlightDialogueLine(i) {
+        clearDialogueHighlight();
+        const el = document.getElementById(`dlg-line-${i}`);
+        if (el) {
+          el.classList.add('speaking');
+          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+
+      function clearDialogueHighlight() {
+        document.querySelectorAll('.chat-bubble.speaking').forEach(el => el.classList.remove('speaking'));
+      }
+
+      function playLineSequence(idx, turns, btnEl) {
+        if (!dialoguePlaying || idx >= turns.length) {
+          dialoguePlaying = false;
+          clearDialogueHighlight();
+          if (btnEl) btnEl.textContent = '▶ Phát toàn bộ hội thoại';
+          return;
+        }
+        highlightDialogueLine(idx);
+        AudioEngine.speak(turns[idx].zh, 0.95, () => {
+          if (!dialoguePlaying) return;
+          safeTimeout(() => playLineSequence(idx + 1, turns, btnEl), 420);
+        });
+      }
+
+      function startRoleplaySession() {
+        const sc = getActiveScenario();
+        const container = document.getElementById('dialogueContent');
+        let turnIdx = 0;
+        let firstTryCorrect = 0;
+        let userTurnsTotal = sc.turns.filter(t => t.speaker === 'user').length;
+        let wrongOnCurrentTurn = false;
+        let rpLocked = false;
+        let rewardClaimed = false;
+        const transcript = [];
+
+        function advanceNpc() {
+          while (turnIdx < sc.turns.length && sc.turns[turnIdx].speaker === 'npc') {
+            transcript.push(sc.turns[turnIdx]);
+            const npcLine = sc.turns[turnIdx];
+            turnIdx++;
+            safeTimeout(() => AudioEngine.speak(npcLine.zh, 0.95), 180);
+          }
+        }
+
+        function renderRoleplay() {
+          advanceNpc();
+
+          if (turnIdx >= sc.turns.length) {
+            const mult = dlgHideRpPinyin ? 1.5 : 1;
+            const xp = Math.round((30 + firstTryCorrect * 10) * mult);
+            const gems = Math.round(6 * mult);
+            if (!rewardClaimed) {
+              rewardClaimed = true;
+              appState.stats.roleplayWins += 1;
+              incrementQuest('q_arena', 1);
+              awardRewards(xp, gems);
+              AudioEngine.playEffect('victory');
+            }
+
+            container.innerHTML = `
+              <div class="card" style="max-width:680px; margin:0 auto;">
+                <div style="text-align:center;">
+                  <span class="badge badge-jade">🎭 Hoàn thành Nhập Vai</span>
+                  <h2 style="margin:10px 0 4px;">${sc.title} (${sc.zhTitle})</h2>
+                  <p class="card-sub">
+                    Phản hồi chuẩn ngay lần đầu: <strong class="tabular">${firstTryCorrect} / ${userTurnsTotal}</strong> lượt •
+                    ${dlgHideRpPinyin ? 'Ẩn Pinyin (+50%) • ' : ''}
+                    Thưởng: <strong class="tabular">+${xp} XP</strong> & <strong class="tabular">+${gems} 💎</strong>
+                  </p>
+                </div>
+
+                <div class="chat-stream" style="margin:16px 0;">
+                  ${transcript.map(t => `
+                    <div class="chat-bubble ${t.speaker}">
+                      <strong style="font-size:0.78rem; color:var(--ink-muted);">${t.name}</strong>
+                      <div class="zh" style="font-size:1.05rem; font-weight:600;">${t.zh}</div>
+                      <div style="font-size:0.82rem; color:var(--indigo);">${t.py}</div>
+                      <div style="font-size:0.82rem; color:var(--ink-muted);">${t.vi}</div>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-jade" id="rpReplayBtn">↻ Nhập vai lại</button>
+                  <button type="button" class="btn" id="rpToListenBtn">🎧 Xem lại bản mẫu</button>
+                </div>
+              </div>
+            `;
+            document.getElementById('rpReplayBtn').addEventListener('click', startRoleplaySession);
+            document.getElementById('rpToListenBtn').addEventListener('click', () => {
+              dlgMode = 'listen';
+              renderDialogueModule();
+            });
+            return;
+          }
+
+          wrongOnCurrentTurn = false;
+          rpLocked = false;
+          const currentUserTurn = sc.turns[turnIdx];
+          const shuffledOpts = shuffle(currentUserTurn.options);
+
+          container.innerHTML = `
+            <div class="card" style="max-width:740px; margin:0 auto;">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">🎭 Nhập Vai: ${sc.title}</h3>
+                  <p class="card-sub">Chọn câu đáp tự nhiên nhất bằng tiếng Trung để tiếp tục cuộc trò chuyện.</p>
+                </div>
+                <button type="button" class="filter-pill ${dlgHideRpPinyin ? 'active' : ''}" id="rpHidePyToggle">
+                  ${dlgHideRpPinyin ? '🙈 Đang ẩn Pinyin (+50%)' : '👁️ Ẩn Pinyin (+50%)'}
+                </button>
+              </div>
+
+              <div class="chat-stream">
+                ${transcript.map((t, idx) => `
+                  <div class="chat-bubble ${t.speaker}">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                      <strong style="font-size:0.78rem; color:var(--ink-muted);">${t.name}</strong>
+                      <button type="button" class="btn btn-sm btn-soft" style="min-height:36px; padding:4px 10px;" data-rp-speak="${idx}">🔊 Nghe</button>
+                    </div>
+                    <div class="zh" style="font-size:1.1rem; font-weight:600;">${t.zh}</div>
+                    ${!dlgHideRpPinyin ? `<div style="font-size:0.84rem; color:var(--indigo);">${t.py}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+
+              <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border-subtle);">
+                <div style="font-size:0.86rem; font-weight:600; margin-bottom:8px;">Lượt của bạn — Ý cần diễn đạt: <span style="color:var(--jade);">"${currentUserTurn.vi}"</span></div>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  ${shuffledOpts.map((opt, i) => `
+                    <button type="button" class="option-btn" data-rp-opt="${i}" style="flex-direction:column; align-items:flex-start; gap:3px;">
+                      <span class="zh" style="font-size:1.1rem;">${opt.zh}</span>
+                      ${!dlgHideRpPinyin ? `<span style="font-size:0.82rem; color:var(--indigo); font-weight:500;">${opt.py}</span>` : ''}
+                    </button>
+                  `).join('')}
+                </div>
+                <div id="rpFeedback" style="margin-top:12px;"></div>
+              </div>
+            </div>
+          `;
+
+          document.getElementById('rpHidePyToggle').addEventListener('click', () => {
+            dlgHideRpPinyin = !dlgHideRpPinyin;
+            renderRoleplay();
+          });
+
+          container.querySelectorAll('[data-rp-speak]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const line = transcript[Number(btn.dataset.rpSpeak)];
+              if (line) AudioEngine.speak(line.zh, 0.95);
+            });
+          });
+
+          container.querySelectorAll('[data-rp-opt]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (rpLocked) return;
+              const opt = shuffledOpts[Number(btn.dataset.rpOpt)];
+              const fb = document.getElementById('rpFeedback');
+              if (opt.correct) {
+                rpLocked = true;
+                btn.classList.add('correct');
+                if (!wrongOnCurrentTurn) firstTryCorrect++;
+                AudioEngine.playEffect('correct');
+                transcript.push(currentUserTurn);
+                turnIdx++;
+                fb.innerHTML = `<div class="notice-box correct"><strong>Chính xác!</strong> Câu đáp rất tự nhiên.</div>`;
+                AudioEngine.speak(currentUserTurn.zh, 0.95, () => {
+                  safeTimeout(renderRoleplay, 500);
+                });
+              } else {
+                wrongOnCurrentTurn = true;
+                btn.classList.add('wrong');
+                btn.disabled = true;
+                AudioEngine.playEffect('wrong');
+                fb.innerHTML = `<div class="notice-box wrong"><strong>Chưa phù hợp:</strong> ${opt.reason}</div>`;
+              }
+            });
+          });
+        }
+
+        renderRoleplay();
+      }
+
+      /* ========================================================================
+         13. INITIAL BOOTSTRAP
+         ======================================================================== */
+      renderHud();
+      renderGarden();
+      renderFlashcardFilters();
+      renderFlashcard();
+      renderCalligraphyUI();
+    })();
+  </script>
+</body>
+</html>
